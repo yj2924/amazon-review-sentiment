@@ -1,0 +1,952 @@
+{
+  "n_reviews": 396601,
+  "first_date": "2004-10-14",
+  "last_date": "2015-08-31",
+  "unique_customers_exact": 345076,
+  "unique_customers_hll": 347628,
+  "unique_customers_hll_rel_error": 0.007396561895479267,
+  "unique_products_exact": 12724,
+  "unique_products_hll": 12728,
+  "unique_products_hll_rel_error": 0.00034484619596609085,
+  "hll_relative_standard_error": 0.008125,
+  "duplicate_review_ids": 0,
+  "duplicate_review_texts": 33688,
+  "rating_distribution": {
+    "1": 53546,
+    "2": 16208,
+    "3": 23093,
+    "4": 46958,
+    "5": 256796
+  },
+  "missing_proportion": {
+    "review_id": 0.0,
+    "customer_id": 0.0,
+    "product_id": 0.0,
+    "product_parent": 0.0,
+    "product_category": 0.0,
+    "star_rating": 0.0,
+    "helpful_votes": 0.0,
+    "total_votes": 0.0,
+    "vine": 0.0,
+    "verified_purchase": 0.0,
+    "review_headline": 0.0,
+    "review_body": 7.564277447611075e-06,
+    "review_date": 0.0
+  },
+  "review_length_words": {
+    "bins": [
+      0,
+      10,
+      25,
+      50,
+      100,
+      200,
+      400,
+      800,
+      1600,
+      3200,
+      1000000000
+    ],
+    "counts": [
+      90215,
+      102692,
+      103530,
+      56227,
+      28248,
+      10956,
+      3370,
+      1127,
+      217,
+      19
+    ],
+    "approx_median_upper_bound": 50,
+    "approx_p90_upper_bound": 200
+  },
+  "review_length_chars_by_rating": {
+    "1": {
+      "mean": 430.1536435961603,
+      "q25": 127,
+      "median": 247,
+      "q75": 509,
+      "q95": 1358
+    },
+    "2": {
+      "mean": 537.4435120626889,
+      "q25": 139,
+      "median": 286,
+      "q75": 605,
+      "q95": 1812
+    },
+    "3": {
+      "mean": 477.61295630710606,
+      "q25": 124,
+      "median": 227,
+      "q75": 495,
+      "q95": 1662
+    },
+    "4": {
+      "mean": 397.0695302184931,
+      "q25": 104,
+      "median": 170,
+      "q75": 381,
+      "q95": 1438
+    },
+    "5": {
+      "mean": 187.89875931680646,
+      "q25": 38,
+      "median": 120,
+      "q75": 191,
+      "q95": 588
+    }
+  },
+  "rating_by_category": {
+    "Digital_Software": {
+      "4": 16693,
+      "3": 8308,
+      "1": 23783,
+      "5": 46410,
+      "2": 6890
+    },
+    "Digital_Video_Games": {
+      "2": 7749,
+      "5": 80677,
+      "4": 20406,
+      "1": 24970,
+      "3": 11629
+    },
+    "Gift Card": {
+      "5": 129709,
+      "4": 9859,
+      "1": 4793,
+      "3": 3156,
+      "2": 1569
+    }
+  },
+  "category_stats": {
+    "Digital_Software": {
+      "n_reviews": 102084,
+      "mean_rating": 3.5393303553935973,
+      "sd_rating": 1.6402946041371287,
+      "negative_rate_ci95": [
+        0.3004682418400533,
+        0.2976633727922108,
+        0.30328812778295666
+      ],
+      "neutral_rate_ci95": [
+        0.08138395830884369,
+        0.07972235735187336,
+        0.08307706459221834
+      ],
+      "positive_rate_ci95": [
+        0.618147799851103,
+        0.6151630307595919,
+        0.6211236770592949
+      ]
+    },
+    "Digital_Video_Games": {
+      "n_reviews": 145431,
+      "mean_rating": 3.8531262248076406,
+      "sd_rating": 1.539984345854464,
+      "negative_rate_ci95": [
+        0.22497954356361435,
+        0.22284069589572383,
+        0.2271329203302246
+      ],
+      "neutral_rate_ci95": [
+        0.079962318900372,
+        0.0785793552163668,
+        0.08136747282074644
+      ],
+      "positive_rate_ci95": [
+        0.6950581375360136,
+        0.6926868368608271,
+        0.6974191334543357
+      ]
+    },
+    "Gift Card": {
+      "n_reviews": 149086,
+      "mean_rating": 4.731363105858364,
+      "sd_rating": 0.8293064689866783,
+      "negative_rate_ci95": [
+        0.04267335631782998,
+        0.04165908875353348,
+        0.043711191765967716
+      ],
+      "neutral_rate_ci95": [
+        0.021168989710636812,
+        0.020450528874859326,
+        0.02191212663687609
+      ],
+      "positive_rate_ci95": [
+        0.9361576539715332,
+        0.9349053955260475,
+        0.9373874354564758
+      ]
+    }
+  },
+  "cramers_v_category_rating": 0.2673356234571212,
+  "rating_by_verified_purchase": {
+    "N": {
+      "5": 34969,
+      "1": 14269,
+      "2": 3557,
+      "4": 8478,
+      "3": 4110
+    },
+    "Y": {
+      "4": 38480,
+      "3": 18983,
+      "1": 39277,
+      "5": 221827,
+      "2": 12651
+    }
+  },
+  "cramers_v_verified_rating": 0.12314951769265522,
+  "positive_share_by_verified_ci95": {
+    "N": [
+      0.6644999464692657,
+      0.6608711348829679,
+      0.6681094286926859
+    ],
+    "Y": [
+      0.7859083745448617,
+      0.7845080996660148,
+      0.7873020173392644
+    ]
+  },
+  "monthly": {
+    "2004-10": {
+      "n": 1,
+      "mean_rating": 5.0,
+      "negative_rate": 0.0
+    },
+    "2004-11": {
+      "n": 2,
+      "mean_rating": 4.5,
+      "negative_rate": 0.0
+    },
+    "2004-12": {
+      "n": 1,
+      "mean_rating": 4.0,
+      "negative_rate": 0.0
+    },
+    "2005-01": {
+      "n": 2,
+      "mean_rating": 4.5,
+      "negative_rate": 0.0
+    },
+    "2005-02": {
+      "n": 4,
+      "mean_rating": 2.0,
+      "negative_rate": 0.75
+    },
+    "2005-03": {
+      "n": 1,
+      "mean_rating": 5.0,
+      "negative_rate": 0.0
+    },
+    "2005-04": {
+      "n": 4,
+      "mean_rating": 3.25,
+      "negative_rate": 0.5
+    },
+    "2005-05": {
+      "n": 1,
+      "mean_rating": 4.0,
+      "negative_rate": 0.0
+    },
+    "2005-07": {
+      "n": 5,
+      "mean_rating": 3.2,
+      "negative_rate": 0.4
+    },
+    "2005-08": {
+      "n": 1,
+      "mean_rating": 5.0,
+      "negative_rate": 0.0
+    },
+    "2005-09": {
+      "n": 4,
+      "mean_rating": 3.0,
+      "negative_rate": 0.5
+    },
+    "2005-10": {
+      "n": 4,
+      "mean_rating": 4.0,
+      "negative_rate": 0.0
+    },
+    "2005-12": {
+      "n": 3,
+      "mean_rating": 2.3333333333333335,
+      "negative_rate": 0.6666666666666666
+    },
+    "2006-01": {
+      "n": 2,
+      "mean_rating": 5.0,
+      "negative_rate": 0.0
+    },
+    "2006-05": {
+      "n": 2,
+      "mean_rating": 3.0,
+      "negative_rate": 0.5
+    },
+    "2006-08": {
+      "n": 1,
+      "mean_rating": 4.0,
+      "negative_rate": 0.0
+    },
+    "2006-09": {
+      "n": 1,
+      "mean_rating": 1.0,
+      "negative_rate": 1.0
+    },
+    "2006-10": {
+      "n": 1,
+      "mean_rating": 5.0,
+      "negative_rate": 0.0
+    },
+    "2006-12": {
+      "n": 1,
+      "mean_rating": 1.0,
+      "negative_rate": 1.0
+    },
+    "2007-01": {
+      "n": 5,
+      "mean_rating": 4.6,
+      "negative_rate": 0.0
+    },
+    "2007-02": {
+      "n": 4,
+      "mean_rating": 4.25,
+      "negative_rate": 0.25
+    },
+    "2007-03": {
+      "n": 4,
+      "mean_rating": 4.0,
+      "negative_rate": 0.25
+    },
+    "2007-04": {
+      "n": 1,
+      "mean_rating": 5.0,
+      "negative_rate": 0.0
+    },
+    "2007-07": {
+      "n": 1,
+      "mean_rating": 5.0,
+      "negative_rate": 0.0
+    },
+    "2007-08": {
+      "n": 1,
+      "mean_rating": 5.0,
+      "negative_rate": 0.0
+    },
+    "2007-09": {
+      "n": 2,
+      "mean_rating": 1.0,
+      "negative_rate": 1.0
+    },
+    "2007-11": {
+      "n": 1,
+      "mean_rating": 5.0,
+      "negative_rate": 0.0
+    },
+    "2007-12": {
+      "n": 1,
+      "mean_rating": 1.0,
+      "negative_rate": 1.0
+    },
+    "2008-01": {
+      "n": 1,
+      "mean_rating": 1.0,
+      "negative_rate": 1.0
+    },
+    "2008-02": {
+      "n": 9,
+      "mean_rating": 2.888888888888889,
+      "negative_rate": 0.4444444444444444
+    },
+    "2008-03": {
+      "n": 10,
+      "mean_rating": 3.0,
+      "negative_rate": 0.4
+    },
+    "2008-04": {
+      "n": 6,
+      "mean_rating": 2.8333333333333335,
+      "negative_rate": 0.5
+    },
+    "2008-07": {
+      "n": 1,
+      "mean_rating": 4.0,
+      "negative_rate": 0.0
+    },
+    "2008-08": {
+      "n": 1,
+      "mean_rating": 5.0,
+      "negative_rate": 0.0
+    },
+    "2008-09": {
+      "n": 3,
+      "mean_rating": 3.0,
+      "negative_rate": 0.3333333333333333
+    },
+    "2008-10": {
+      "n": 1,
+      "mean_rating": 5.0,
+      "negative_rate": 0.0
+    },
+    "2008-12": {
+      "n": 26,
+      "mean_rating": 2.730769230769231,
+      "negative_rate": 0.5384615384615384
+    },
+    "2009-01": {
+      "n": 68,
+      "mean_rating": 3.2058823529411766,
+      "negative_rate": 0.4117647058823529
+    },
+    "2009-02": {
+      "n": 170,
+      "mean_rating": 3.4352941176470586,
+      "negative_rate": 0.3235294117647059
+    },
+    "2009-03": {
+      "n": 119,
+      "mean_rating": 3.4453781512605044,
+      "negative_rate": 0.31932773109243695
+    },
+    "2009-04": {
+      "n": 247,
+      "mean_rating": 3.931174089068826,
+      "negative_rate": 0.19838056680161945
+    },
+    "2009-05": {
+      "n": 204,
+      "mean_rating": 3.799019607843137,
+      "negative_rate": 0.18137254901960784
+    },
+    "2009-06": {
+      "n": 122,
+      "mean_rating": 3.9836065573770494,
+      "negative_rate": 0.1557377049180328
+    },
+    "2009-07": {
+      "n": 118,
+      "mean_rating": 3.610169491525424,
+      "negative_rate": 0.2542372881355932
+    },
+    "2009-08": {
+      "n": 164,
+      "mean_rating": 3.957317073170732,
+      "negative_rate": 0.16463414634146342
+    },
+    "2009-09": {
+      "n": 154,
+      "mean_rating": 3.811688311688312,
+      "negative_rate": 0.18181818181818182
+    },
+    "2009-10": {
+      "n": 175,
+      "mean_rating": 3.9657142857142857,
+      "negative_rate": 0.16
+    },
+    "2009-11": {
+      "n": 193,
+      "mean_rating": 3.523316062176166,
+      "negative_rate": 0.2538860103626943
+    },
+    "2009-12": {
+      "n": 250,
+      "mean_rating": 3.672,
+      "negative_rate": 0.232
+    },
+    "2010-01": {
+      "n": 383,
+      "mean_rating": 3.647519582245431,
+      "negative_rate": 0.26109660574412535
+    },
+    "2010-02": {
+      "n": 316,
+      "mean_rating": 3.4936708860759493,
+      "negative_rate": 0.2974683544303797
+    },
+    "2010-03": {
+      "n": 262,
+      "mean_rating": 3.400763358778626,
+      "negative_rate": 0.3282442748091603
+    },
+    "2010-04": {
+      "n": 261,
+      "mean_rating": 3.2988505747126435,
+      "negative_rate": 0.3371647509578544
+    },
+    "2010-05": {
+      "n": 287,
+      "mean_rating": 3.1846689895470384,
+      "negative_rate": 0.3588850174216028
+    },
+    "2010-06": {
+      "n": 200,
+      "mean_rating": 3.61,
+      "negative_rate": 0.23
+    },
+    "2010-07": {
+      "n": 218,
+      "mean_rating": 3.761467889908257,
+      "negative_rate": 0.21100917431192662
+    },
+    "2010-08": {
+      "n": 260,
+      "mean_rating": 3.6884615384615387,
+      "negative_rate": 0.2230769230769231
+    },
+    "2010-09": {
+      "n": 277,
+      "mean_rating": 3.577617328519856,
+      "negative_rate": 0.2888086642599278
+    },
+    "2010-10": {
+      "n": 353,
+      "mean_rating": 3.538243626062323,
+      "negative_rate": 0.2804532577903683
+    },
+    "2010-11": {
+      "n": 644,
+      "mean_rating": 4.0,
+      "negative_rate": 0.18788819875776397
+    },
+    "2010-12": {
+      "n": 1523,
+      "mean_rating": 4.1122783978988835,
+      "negative_rate": 0.16940249507550886
+    },
+    "2011-01": {
+      "n": 3093,
+      "mean_rating": 4.344649207888781,
+      "negative_rate": 0.11768509537665697
+    },
+    "2011-02": {
+      "n": 1121,
+      "mean_rating": 4.035682426404995,
+      "negative_rate": 0.17484388938447815
+    },
+    "2011-03": {
+      "n": 1283,
+      "mean_rating": 4.122369446609509,
+      "negative_rate": 0.1480904130943102
+    },
+    "2011-04": {
+      "n": 1114,
+      "mean_rating": 3.995511669658887,
+      "negative_rate": 0.18043087971274685
+    },
+    "2011-05": {
+      "n": 1205,
+      "mean_rating": 4.034854771784232,
+      "negative_rate": 0.16514522821576763
+    },
+    "2011-06": {
+      "n": 1149,
+      "mean_rating": 3.976501305483029,
+      "negative_rate": 0.19321148825065274
+    },
+    "2011-07": {
+      "n": 888,
+      "mean_rating": 3.9177927927927927,
+      "negative_rate": 0.20945945945945946
+    },
+    "2011-08": {
+      "n": 916,
+      "mean_rating": 3.8329694323144103,
+      "negative_rate": 0.22379912663755458
+    },
+    "2011-09": {
+      "n": 1014,
+      "mean_rating": 3.899408284023669,
+      "negative_rate": 0.20512820512820512
+    },
+    "2011-10": {
+      "n": 1196,
+      "mean_rating": 3.769230769230769,
+      "negative_rate": 0.24581939799331104
+    },
+    "2011-11": {
+      "n": 1298,
+      "mean_rating": 3.6093990755007703,
+      "negative_rate": 0.2850539291217257
+    },
+    "2011-12": {
+      "n": 1786,
+      "mean_rating": 3.736842105263158,
+      "negative_rate": 0.2547592385218365
+    },
+    "2012-01": {
+      "n": 8007,
+      "mean_rating": 4.523167228674909,
+      "negative_rate": 0.08629948794804546
+    },
+    "2012-02": {
+      "n": 2630,
+      "mean_rating": 4.0680608365019015,
+      "negative_rate": 0.18403041825095057
+    },
+    "2012-03": {
+      "n": 2083,
+      "mean_rating": 3.731156985117619,
+      "negative_rate": 0.24963994239078252
+    },
+    "2012-04": {
+      "n": 1921,
+      "mean_rating": 3.6298802706923476,
+      "negative_rate": 0.2795419052576783
+    },
+    "2012-05": {
+      "n": 1738,
+      "mean_rating": 3.775028768699655,
+      "negative_rate": 0.24798619102416572
+    },
+    "2012-06": {
+      "n": 2793,
+      "mean_rating": 4.221983530254207,
+      "negative_rate": 0.15252416756176154
+    },
+    "2012-07": {
+      "n": 1993,
+      "mean_rating": 3.8569994982438534,
+      "negative_rate": 0.2308078273958856
+    },
+    "2012-08": {
+      "n": 1839,
+      "mean_rating": 3.8531810766721044,
+      "negative_rate": 0.2234910277324633
+    },
+    "2012-09": {
+      "n": 2158,
+      "mean_rating": 3.9202965708989805,
+      "negative_rate": 0.216404077849861
+    },
+    "2012-10": {
+      "n": 2740,
+      "mean_rating": 3.9160583941605838,
+      "negative_rate": 0.22043795620437956
+    },
+    "2012-11": {
+      "n": 3900,
+      "mean_rating": 4.017948717948718,
+      "negative_rate": 0.1882051282051282
+    },
+    "2012-12": {
+      "n": 7937,
+      "mean_rating": 4.170971399773214,
+      "negative_rate": 0.1524505480660199
+    },
+    "2013-01": {
+      "n": 12690,
+      "mean_rating": 4.311899133175729,
+      "negative_rate": 0.12364066193853428
+    },
+    "2013-02": {
+      "n": 8262,
+      "mean_rating": 4.054345194868071,
+      "negative_rate": 0.18288549987896394
+    },
+    "2013-03": {
+      "n": 11006,
+      "mean_rating": 3.533254588406324,
+      "negative_rate": 0.3210067236053062
+    },
+    "2013-04": {
+      "n": 7421,
+      "mean_rating": 3.984099178008355,
+      "negative_rate": 0.1984907694380811
+    },
+    "2013-05": {
+      "n": 6972,
+      "mean_rating": 4.046901893287435,
+      "negative_rate": 0.17799770510613885
+    },
+    "2013-06": {
+      "n": 6984,
+      "mean_rating": 4.1139747995418094,
+      "negative_rate": 0.1640893470790378
+    },
+    "2013-07": {
+      "n": 6913,
+      "mean_rating": 4.144799652828005,
+      "negative_rate": 0.15984377260234342
+    },
+    "2013-08": {
+      "n": 7171,
+      "mean_rating": 4.119090782317668,
+      "negative_rate": 0.16706177660019522
+    },
+    "2013-09": {
+      "n": 5532,
+      "mean_rating": 4.090383224873463,
+      "negative_rate": 0.1735357917570499
+    },
+    "2013-10": {
+      "n": 6971,
+      "mean_rating": 4.069143594893129,
+      "negative_rate": 0.17701907904174438
+    },
+    "2013-11": {
+      "n": 6836,
+      "mean_rating": 3.6581334113516677,
+      "negative_rate": 0.2729666471620831
+    },
+    "2013-12": {
+      "n": 9658,
+      "mean_rating": 4.000103541105819,
+      "negative_rate": 0.19828121764340442
+    },
+    "2014-01": {
+      "n": 17184,
+      "mean_rating": 4.303712756052142,
+      "negative_rate": 0.12820065176908751
+    },
+    "2014-02": {
+      "n": 10511,
+      "mean_rating": 4.095138426410427,
+      "negative_rate": 0.17610122728570068
+    },
+    "2014-03": {
+      "n": 9991,
+      "mean_rating": 4.0725653087779,
+      "negative_rate": 0.17916124512060855
+    },
+    "2014-04": {
+      "n": 8776,
+      "mean_rating": 4.069279854147675,
+      "negative_rate": 0.18003646308113036
+    },
+    "2014-05": {
+      "n": 7865,
+      "mean_rating": 4.12396694214876,
+      "negative_rate": 0.1688493324856961
+    },
+    "2014-06": {
+      "n": 7627,
+      "mean_rating": 4.182378392552773,
+      "negative_rate": 0.15497574406712994
+    },
+    "2014-07": {
+      "n": 11763,
+      "mean_rating": 4.33180311145116,
+      "negative_rate": 0.12369293547564397
+    },
+    "2014-08": {
+      "n": 10991,
+      "mean_rating": 4.33627513420071,
+      "negative_rate": 0.1220089163861341
+    },
+    "2014-09": {
+      "n": 9448,
+      "mean_rating": 4.236875529212532,
+      "negative_rate": 0.14585097375105843
+    },
+    "2014-10": {
+      "n": 10037,
+      "mean_rating": 4.2854438577264125,
+      "negative_rate": 0.13549865497658664
+    },
+    "2014-11": {
+      "n": 9370,
+      "mean_rating": 4.163927427961579,
+      "negative_rate": 0.16840981856990395
+    },
+    "2014-12": {
+      "n": 14122,
+      "mean_rating": 4.121441722135675,
+      "negative_rate": 0.17971958646084124
+    },
+    "2015-01": {
+      "n": 19462,
+      "mean_rating": 4.123163087041414,
+      "negative_rate": 0.18081389374165038
+    },
+    "2015-02": {
+      "n": 18466,
+      "mean_rating": 4.103108415466262,
+      "negative_rate": 0.18547600996425864
+    },
+    "2015-03": {
+      "n": 18337,
+      "mean_rating": 4.104106451436985,
+      "negative_rate": 0.17603751976877352
+    },
+    "2015-04": {
+      "n": 13102,
+      "mean_rating": 3.9942756831018165,
+      "negative_rate": 0.203785681575332
+    },
+    "2015-05": {
+      "n": 10434,
+      "mean_rating": 4.080122675867357,
+      "negative_rate": 0.1860264519838988
+    },
+    "2015-06": {
+      "n": 9928,
+      "mean_rating": 4.158541498791298,
+      "negative_rate": 0.16821112006446415
+    },
+    "2015-07": {
+      "n": 10216,
+      "mean_rating": 4.205951448707909,
+      "negative_rate": 0.15896632732967894
+    },
+    "2015-08": {
+      "n": 9666,
+      "mean_rating": 4.173908545416925,
+      "negative_rate": 0.16614938961307676
+    }
+  },
+  "yearly_by_category": {
+    "Digital_Software": {
+      "2008": 30,
+      "2009": 292,
+      "2010": 1065,
+      "2011": 2312,
+      "2012": 5602,
+      "2013": 20453,
+      "2014": 36745,
+      "2015": 35585
+    },
+    "Digital_Video_Games": {
+      "2006": 1,
+      "2008": 5,
+      "2009": 1561,
+      "2010": 2551,
+      "2011": 7644,
+      "2012": 16624,
+      "2013": 43265,
+      "2014": 43754,
+      "2015": 30026
+    },
+    "Gift Card": {
+      "2004": 4,
+      "2005": 29,
+      "2006": 7,
+      "2007": 20,
+      "2008": 23,
+      "2009": 131,
+      "2010": 1368,
+      "2011": 6107,
+      "2012": 17513,
+      "2013": 32698,
+      "2014": 47186,
+      "2015": 44000
+    }
+  },
+  "customer_activity": {
+    "reviews_per_customer_distribution": {
+      "1": 314455,
+      "2": 22397,
+      "3": 4572,
+      "4": 1572,
+      "5": 763,
+      "6": 392,
+      "7": 232,
+      "8": 148,
+      "9": 120,
+      "10": 87
+    },
+    "customers_with_more_than_10": 338,
+    "max_reviews_one_customer": 95,
+    "share_customers_single_review": 0.9112630261159861,
+    "share_reviews_top1pct_customers": 0.05755910852468854
+  },
+  "product_popularity": {
+    "top10_products": [
+      {
+        "product_id": "B004LLIKVU",
+        "category": "Gift Card",
+        "n_reviews": 28879
+      },
+      {
+        "product_id": "B00H9A60O4",
+        "category": "Digital_Software",
+        "n_reviews": 9470
+      },
+      {
+        "product_id": "B00NG7JVSQ",
+        "category": "Digital_Software",
+        "n_reviews": 6309
+      },
+      {
+        "product_id": "B00A48G0D4",
+        "category": "Gift Card",
+        "n_reviews": 6087
+      },
+      {
+        "product_id": "B002VBWIP6",
+        "category": "Digital_Video_Games",
+        "n_reviews": 5125
+      },
+      {
+        "product_id": "B004RMK4BC",
+        "category": "Digital_Video_Games",
+        "n_reviews": 5073
+      },
+      {
+        "product_id": "BT00DDVMVQ",
+        "category": "Gift Card",
+        "n_reviews": 5043
+      },
+      {
+        "product_id": "B00IX1I3G6",
+        "category": "Gift Card",
+        "n_reviews": 4315
+      },
+      {
+        "product_id": "B00GAC1D2G",
+        "category": "Digital_Video_Games",
+        "n_reviews": 3666
+      },
+      {
+        "product_id": "B004RMK4P8",
+        "category": "Digital_Video_Games",
+        "n_reviews": 3589
+      }
+    ],
+    "share_reviews_top10_products": 0.1955517005756415,
+    "share_products_single_review": 0.27145551713297705
+  },
+  "helpfulness": {
+    "share_reviews_with_votes": 0.2915549885149054,
+    "helpful_share_among_voted_ci95": [
+      0.7500324307495395,
+      0.7475284035429917,
+      0.7525198448908093
+    ],
+    "helpful_vote_ratio": 0.6680455712492672
+  },
+  "cardinality_benchmark": {
+    "customer_id": {
+      "exact": 345076,
+      "hll_estimate": 347628,
+      "relative_error": 0.007396561895479267,
+      "datasketch_estimate": 343803,
+      "datasketch_relative_error": 0.003689683441440351,
+      "hll_expected_se": 0.008125,
+      "seconds_exact": 0.04757563200007553,
+      "seconds_hll": 0.17585188599991852,
+      "seconds_datasketch": 0.4295046380000258,
+      "hll_memory_bytes": 16384,
+      "exact_set_memory_bytes": 33623543
+    },
+    "product_id": {
+      "exact": 12724,
+      "hll_estimate": 12728,
+      "relative_error": 0.00034484619596609085,
+      "datasketch_estimate": 12768,
+      "datasketch_relative_error": 0.0034249296714484612,
+      "hll_expected_se": 0.008125,
+      "seconds_exact": 0.01890038800002003,
+      "seconds_hll": 0.22716480400004002,
+      "seconds_datasketch": 0.42587763699998504,
+      "hll_memory_bytes": 16384,
+      "exact_set_memory_bytes": 1173428
+    }
+  }
+}

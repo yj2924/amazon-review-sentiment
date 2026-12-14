@@ -1,0 +1,68 @@
+{
+  "model": "hashing_sgd",
+  "n_test": 54902,
+  "accuracy": 0.9195475574660303,
+  "balanced_accuracy": 0.7523225416653009,
+  "macro_f1": 0.767973333566735,
+  "weighted_f1": 0.9170466927402315,
+  "log_loss": 0.2637650595141178,
+  "macro_f1_ci95_cluster_bootstrap": [
+    0.7620424170941233,
+    0.7746145643589712
+  ],
+  "quadratic_kappa": 0.8462693310474263,
+  "macro_roc_auc": 0.9638901591371698,
+  "per_class": {
+    "negative": {
+      "precision": 0.854280135648957,
+      "recall": 0.8450747179017993,
+      "f1-score": 0.8496524938675388,
+      "support": 9837.0
+    },
+    "neutral": {
+      "precision": 0.5563570784490532,
+      "recall": 0.443725278676735,
+      "f1-score": 0.4936987397479496,
+      "support": 2781.0
+    },
+    "positive": {
+      "precision": 0.9530882592601215,
+      "recall": 0.9681676284173683,
+      "f1-score": 0.9605687670847167,
+      "support": 42284.0
+    }
+  },
+  "macro_f1_by_category": {
+    "Digital_Software": {
+      "n": 17764,
+      "macro_f1": 0.7380501026286567
+    },
+    "Digital_Video_Games": {
+      "n": 14980,
+      "macro_f1": 0.7909418915606977
+    },
+    "Gift Card": {
+      "n": 22158,
+      "macro_f1": 0.7438429709294786
+    }
+  },
+  "confusion_matrix": [
+    [
+      8313,
+      347,
+      1177
+    ],
+    [
+      709,
+      1234,
+      838
+    ],
+    [
+      709,
+      637,
+      40938
+    ]
+  ],
+  "predict_seconds": 2.447899895999967,
+  "predict_ms_per_review": 0.04458671625805922
+}

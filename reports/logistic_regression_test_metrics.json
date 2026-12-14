@@ -1,0 +1,95 @@
+{
+  "model": "logistic_regression",
+  "n_test": 54902,
+  "accuracy": 0.9042293541218899,
+  "balanced_accuracy": 0.8044840451670829,
+  "macro_f1": 0.7601753078800179,
+  "weighted_f1": 0.9120645706866729,
+  "log_loss": 0.26433474324304784,
+  "macro_f1_ci95_cluster_bootstrap": [
+    0.7549133600445145,
+    0.765475774085
+  ],
+  "quadratic_kappa": 0.8579973183309445,
+  "macro_roc_auc": 0.9645231870572135,
+  "per_class": {
+    "negative": {
+      "precision": 0.8495771244462343,
+      "recall": 0.8577818440581478,
+      "f1-score": 0.8536597703475138,
+      "support": 9837.0
+    },
+    "neutral": {
+      "precision": 0.38063806380638066,
+      "recall": 0.6220783890686803,
+      "f1-score": 0.4722904722904723,
+      "support": 2781.0
+    },
+    "positive": {
+      "precision": 0.9765244279529994,
+      "recall": 0.9335919023744206,
+      "f1-score": 0.9545756810020675,
+      "support": 42284.0
+    }
+  },
+  "macro_f1_by_category": {
+    "Digital_Software": {
+      "n": 17764,
+      "macro_f1": 0.7354556513602115
+    },
+    "Digital_Video_Games": {
+      "n": 14980,
+      "macro_f1": 0.7796503348590159
+    },
+    "Gift Card": {
+      "n": 22158,
+      "macro_f1": 0.7230911788302882
+    }
+  },
+  "confusion_matrix": [
+    [
+      8438,
+      864,
+      535
+    ],
+    [
+      637,
+      1730,
+      414
+    ],
+    [
+      857,
+      1951,
+      39476
+    ]
+  ],
+  "predict_seconds": 4.5022207709999975,
+  "predict_ms_per_review": 0.08200467689701646,
+  "learning_curve": [
+    {
+      "fraction": 0.05,
+      "n_train": 3964,
+      "val_macro_f1": 0.6634200225109463
+    },
+    {
+      "fraction": 0.1,
+      "n_train": 7928,
+      "val_macro_f1": 0.6802675837640012
+    },
+    {
+      "fraction": 0.25,
+      "n_train": 19820,
+      "val_macro_f1": 0.7024559882701631
+    },
+    {
+      "fraction": 0.5,
+      "n_train": 39640,
+      "val_macro_f1": 0.7290905309637917
+    },
+    {
+      "fraction": 1.0,
+      "n_train": 79281,
+      "val_macro_f1": 0.7406525076137305
+    }
+  ]
+}
