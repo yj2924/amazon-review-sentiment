@@ -98,7 +98,7 @@ BACKEND=athena bash scripts/run_pipeline.sh
 uv sync --locked
 SOURCE=kaggle make download      # the three categories from Kaggle
 bash scripts/run_pipeline.sh
-make mlflow                      # http://127.0.0.1:5000
+make mlflow                      # laptop: http://127.0.0.1:5000 ; SageMaker: <notebook URL>/proxy/5000/
 ```
 
 Single steps: `make ingest`, `make eda`, `make athena-eda`, `make sample`, `make train`,

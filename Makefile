@@ -49,7 +49,8 @@ format:
 	uv run ruff format .
 
 mlflow:
-	uv run mlflow ui --backend-store-uri sqlite:///mlflow.db --host 127.0.0.1 --port 5000
+	uv run mlflow ui --backend-store-uri sqlite:///mlflow.db --host 127.0.0.1 --port 5000 \
+		--allowed-hosts "*" --cors-allowed-origins "*"
 
 pipeline:
 	bash scripts/run_pipeline.sh
