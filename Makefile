@@ -1,5 +1,5 @@
 .PHONY: setup download ingest athena-tables eda athena-eda sample train online \
-	transformer evaluate test lint format mlflow pipeline
+	imbalance transformer evaluate test lint format mlflow api pipeline
 
 MODEL ?= logistic_regression
 
@@ -30,6 +30,9 @@ train:
 online:
 	uv run python -m amazon_review_sentiment.train_online
 
+imbalance:
+	uv run python -m amazon_review_sentiment.imbalance
+
 transformer:
 	uv sync --extra deep-learning
 	uv run python -m amazon_review_sentiment.train_transformer
@@ -51,6 +54,9 @@ format:
 mlflow:
 	uv run mlflow ui --backend-store-uri sqlite:///mlflow.db --host 127.0.0.1 --port 5000 \
 		--allowed-hosts "*" --cors-allowed-origins "*"
+
+api:
+	uv run uvicorn amazon_review_sentiment.api:app --host 127.0.0.1 --port 8000
 
 pipeline:
 	bash scripts/run_pipeline.sh

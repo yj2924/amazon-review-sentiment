@@ -21,6 +21,7 @@ uv run python -m amazon_review_sentiment.sample --backend "$BACKEND"
 echo "Step 4: Train classical models (MLflow)"
 uv run python -m amazon_review_sentiment.train
 uv run python -m amazon_review_sentiment.train_online
+uv run python -m amazon_review_sentiment.imbalance
 
 echo "Step 5: Evaluate models on the test split"
 uv run python -m amazon_review_sentiment.evaluate --model logistic_regression --learning-curve
