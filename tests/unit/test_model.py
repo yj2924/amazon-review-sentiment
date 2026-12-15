@@ -35,7 +35,7 @@ def test_every_configured_model_builds():
 
 
 def test_compute_metrics_perfect_prediction():
-    proba = np.eye(3)[Y] * 0.98 + 0.01
+    proba = np.eye(3)[Y] * 0.97 + 0.01
     m = compute_metrics(np.array(Y), np.array(Y), proba)
     assert m["accuracy"] == 1.0 and m["macro_f1"] == 1.0 and m["balanced_accuracy"] == 1.0
     assert m["log_loss"] < 0.05

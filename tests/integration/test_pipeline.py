@@ -54,6 +54,12 @@ def test_eda_on_parquet(pipeline):
     assert 0 <= stats["cramers_v_verified_rating"] <= 1
     assert set(stats["category_stats"]) == {"Digital_Software", "Digital_Video_Games", "Gift Card"}
     assert stats["customer_activity"]["max_reviews_one_customer"] >= 1
+    assert sum(r["n_reviews"] for r in stats["purchase_vine"]) == 300
+    assert sum(v["n"] for v in stats["yearly_label_share"].values()) == 300
+    per_cat = stats["customers_by_category_exact_vs_hll"]
+    assert all(v["relative_error"] < 0.1 for v in per_cat.values())
+    for h in stats["helpfulness"]["by_star_rating"].values():
+        assert 0 <= h["pooled_ratio"] <= 1
     assert len(make_figures(stats, cfg["paths"]["figures"])) == 4
 
 

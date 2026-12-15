@@ -919,7 +919,150 @@
       0.7475284035429917,
       0.7525198448908093
     ],
-    "helpful_vote_ratio": 0.6680455712492672
+    "helpful_vote_ratio": 0.6680455712492672,
+    "by_star_rating": {
+      "1": {
+        "n_voted_reviews": 39058,
+        "mean_helpful_ratio": 0.5928753663270009,
+        "pooled_ratio": 0.6620562552774084
+      },
+      "2": {
+        "n_voted_reviews": 9663,
+        "mean_helpful_ratio": 0.6092040752354341,
+        "pooled_ratio": 0.663759116893357
+      },
+      "3": {
+        "n_voted_reviews": 10544,
+        "mean_helpful_ratio": 0.5708233708270106,
+        "pooled_ratio": 0.6756401838476691
+      },
+      "4": {
+        "n_voted_reviews": 15359,
+        "mean_helpful_ratio": 0.6012466691190833,
+        "pooled_ratio": 0.7129753026909008
+      },
+      "5": {
+        "n_voted_reviews": 41007,
+        "mean_helpful_ratio": 0.5809258104469969,
+        "pooled_ratio": 0.6634660171563871
+      }
+    }
+  },
+  "rating_by_vine": {
+    "N": {
+      "4": 46958,
+      "3": 23093,
+      "1": 53546,
+      "5": 256796,
+      "2": 16208
+    }
+  },
+  "purchase_vine": [
+    {
+      "verified_purchase": "Y",
+      "vine": "N",
+      "n_reviews": 331218,
+      "mean_rating": 4.180277038083679,
+      "negative_rate": 0.15677891902010158
+    },
+    {
+      "verified_purchase": "N",
+      "vine": "N",
+      "n_reviews": 65383,
+      "mean_rating": 3.708456326568068,
+      "negative_rate": 0.2726396769802548
+    }
+  ],
+  "yearly_label_share": {
+    "2004": {
+      "n": 4,
+      "negative": 0.0,
+      "neutral": 0.0,
+      "positive": 1.0
+    },
+    "2005": {
+      "n": 29,
+      "negative": 0.3793103448275862,
+      "neutral": 0.06896551724137931,
+      "positive": 0.5517241379310345
+    },
+    "2006": {
+      "n": 8,
+      "negative": 0.375,
+      "neutral": 0.0,
+      "positive": 0.625
+    },
+    "2007": {
+      "n": 20,
+      "negative": 0.25,
+      "neutral": 0.0,
+      "positive": 0.75
+    },
+    "2008": {
+      "n": 58,
+      "negative": 0.46551724137931033,
+      "neutral": 0.10344827586206896,
+      "positive": 0.43103448275862066
+    },
+    "2009": {
+      "n": 1984,
+      "negative": 0.2247983870967742,
+      "neutral": 0.11189516129032258,
+      "positive": 0.6633064516129032
+    },
+    "2010": {
+      "n": 4984,
+      "negative": 0.2365569823434992,
+      "neutral": 0.09169341894060995,
+      "positive": 0.6717495987158909
+    },
+    "2011": {
+      "n": 16063,
+      "negative": 0.19236755276100354,
+      "neutral": 0.07595094316130237,
+      "positive": 0.7316815040776941
+    },
+    "2012": {
+      "n": 39739,
+      "negative": 0.1755202697601852,
+      "neutral": 0.059815294798560605,
+      "positive": 0.7646644354412542
+    },
+    "2013": {
+      "n": 96416,
+      "negative": 0.1944801692665118,
+      "neutral": 0.06676277796216395,
+      "positive": 0.7387570527713243
+    },
+    "2014": {
+      "n": 127685,
+      "negative": 0.1533774523240788,
+      "neutral": 0.05257469553980499,
+      "positive": 0.7940478521361162
+    },
+    "2015": {
+      "n": 109611,
+      "negative": 0.17957139338205108,
+      "neutral": 0.05162803003348204,
+      "positive": 0.7688005765844669
+    }
+  },
+  "customers_by_category_exact_vs_hll": {
+    "Digital_Software": {
+      "exact": 94314,
+      "hll": 94987,
+      "relative_error": 0.007132245309946298
+    },
+    "Digital_Video_Games": {
+      "exact": 113405,
+      "hll": 112435,
+      "relative_error": 0.00855451167575724
+    },
+    "Gift Card": {
+      "exact": 143181,
+      "hll": 142332,
+      "relative_error": 0.005927111735871807
+    }
   },
   "cardinality_benchmark": {
     "customer_id": {
@@ -929,9 +1072,9 @@
       "datasketch_estimate": 343803,
       "datasketch_relative_error": 0.003689683441440351,
       "hll_expected_se": 0.008125,
-      "seconds_exact": 0.04757563200007553,
-      "seconds_hll": 0.17585188599991852,
-      "seconds_datasketch": 0.4295046380000258,
+      "seconds_exact": 0.04079580000001215,
+      "seconds_hll": 0.10749202699997795,
+      "seconds_datasketch": 0.2664269360000162,
       "hll_memory_bytes": 16384,
       "exact_set_memory_bytes": 33623543
     },
@@ -942,9 +1085,9 @@
       "datasketch_estimate": 12768,
       "datasketch_relative_error": 0.0034249296714484612,
       "hll_expected_se": 0.008125,
-      "seconds_exact": 0.01890038800002003,
-      "seconds_hll": 0.22716480400004002,
-      "seconds_datasketch": 0.42587763699998504,
+      "seconds_exact": 0.010311102000002847,
+      "seconds_hll": 0.11276946200001703,
+      "seconds_datasketch": 0.3022396650000019,
       "hll_memory_bytes": 16384,
       "exact_set_memory_bytes": 1173428
     }

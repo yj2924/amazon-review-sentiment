@@ -216,6 +216,7 @@ dependencies = [
     { name = "boto3" },
     { name = "datasketch" },
     { name = "duckdb" },
+    { name = "fastapi" },
     { name = "joblib" },
     { name = "lightgbm" },
     { name = "matplotlib" },
@@ -228,6 +229,7 @@ dependencies = [
     { name = "scikit-learn" },
     { name = "scipy" },
     { name = "seaborn" },
+    { name = "uvicorn" },
     { name = "xxhash" },
 ]
 
@@ -241,6 +243,7 @@ deep-learning = [
 
 [package.dev-dependencies]
 dev = [
+    { name = "httpx2" },
     { name = "ipykernel" },
     { name = "moto", extra = ["s3"] },
     { name = "pytest" },
@@ -257,6 +260,7 @@ requires-dist = [
     { name = "datasets", marker = "extra == 'deep-learning'", specifier = ">=2.19" },
     { name = "datasketch", specifier = ">=1.6" },
     { name = "duckdb", specifier = ">=1.0" },
+    { name = "fastapi", specifier = ">=0.168.0" },
     { name = "joblib", specifier = ">=1.4" },
     { name = "lightgbm", specifier = ">=4.3" },
     { name = "matplotlib", specifier = ">=3.8" },
@@ -271,12 +275,14 @@ requires-dist = [
     { name = "seaborn", specifier = ">=0.13" },
     { name = "torch", marker = "extra == 'deep-learning'", specifier = ">=2.2" },
     { name = "transformers", marker = "extra == 'deep-learning'", specifier = ">=4.40" },
+    { name = "uvicorn", specifier = ">=0.57.0" },
     { name = "xxhash", specifier = ">=3.4" },
 ]
 provides-extras = ["deep-learning"]
 
 [package.metadata.requires-dev]
 dev = [
+    { name = "httpx2", specifier = ">=2.18.1" },
     { name = "ipykernel", specifier = ">=6.29" },
     { name = "moto", extras = ["s3"], specifier = ">=5.0" },
     { name = "pytest", specifier = ">=8.0" },

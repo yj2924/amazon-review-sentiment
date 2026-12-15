@@ -198,6 +198,12 @@ def run_eda(processed_path: str, batch_size: int = 100_000) -> dict:
     ratings = Counter()
     by_category: dict[str, Counter] = defaultdict(Counter)
     by_verified: dict[str, Counter] = defaultdict(Counter)
+    by_vine: dict[str, Counter] = defaultdict(Counter)
+    purchase_vine: dict[tuple[str, str], Counter] = defaultdict(Counter)
+    help_by_rating: dict[int, Counter] = defaultdict(Counter)
+    yearly_label: dict[int, Counter] = defaultdict(Counter)
+    cat_customers: dict[str, set] = defaultdict(set)
+    cat_hll: dict[str, HyperLogLog] = defaultdict(HyperLogLog)
     monthly_n: Counter = Counter()
     monthly_sum: Counter = Counter()
     monthly_neg: Counter = Counter()
@@ -230,6 +236,27 @@ def run_eda(processed_path: str, batch_size: int = 100_000) -> dict:
             by_category[cat][x] += 1
         for v, x in zip(df["verified_purchase"].fillna("NA"), r, strict=True):
             by_verified[str(v)][x] += 1
+        for vp, vi, x in zip(
+            df["verified_purchase"].fillna("NA"), df["vine"].fillna("NA"), r, strict=True
+        ):
+            by_vine[str(vi)][x] += 1
+            purchase_vine[(str(vp), str(vi))][x] += 1
+        for cat, grp in df.groupby("product_category", observed=True)["customer_id"]:
+            ids = grp.astype(str).tolist()
+            cat_customers[str(cat)].update(ids)
+            cat_hll[str(cat)].update(ids)
+        voted_rows = (df["total_votes"] > 0) & df["helpful_votes"].between(0, df["total_votes"])
+        for x, hv, tv in zip(
+            r[voted_rows],
+            df.loc[voted_rows, "helpful_votes"],
+            df.loc[voted_rows, "total_votes"],
+            strict=True,
+        ):
+            h = help_by_rating[int(x)]
+            h["n"] += 1
+            h["helpful"] += int(hv)
+            h["total"] += int(tv)
+            h["ratio_sum_x1e6"] += round(1e6 * hv / tv)
         dates = pd.to_datetime(df["review_date"])
         first_date = min(filter(None, [first_date, dates.min()]))
         last_date = max(filter(None, [last_date, dates.max()]))
@@ -240,6 +267,8 @@ def run_eda(processed_path: str, batch_size: int = 100_000) -> dict:
             monthly_neg[m] += int(x <= 2)
         for y, cat in zip(dates.dt.year, df["product_category"], strict=True):
             yearly_cat[cat][int(y)] += 1
+        for y, x in zip(dates.dt.year, r, strict=True):
+            yearly_label[int(y)][0 if x <= 2 else (1 if x == 3 else 2)] += 1
         body = df["review_body"].fillna("")
         length_hist += np.histogram(body.str.split().str.len().to_numpy(), bins=LENGTH_BINS)[0]
         chars = body.str.len().to_numpy()
@@ -359,6 +388,43 @@ def run_eda(processed_path: str, batch_size: int = 100_000) -> dict:
             "share_reviews_with_votes": voted / max(n, 1),
             "helpful_share_among_voted_ci95": proportion_ci(helpful_pos, voted),
             "helpful_vote_ratio": helpful_votes / max(total_votes, 1),
+            "by_star_rating": {
+                x: {
+                    "n_voted_reviews": h["n"],
+                    "mean_helpful_ratio": h["ratio_sum_x1e6"] / 1e6 / max(h["n"], 1),
+                    "pooled_ratio": h["helpful"] / max(h["total"], 1),
+                }
+                for x, h in sorted(help_by_rating.items())
+            },
+        },
+        "rating_by_vine": {v: dict(by_vine[v]) for v in sorted(by_vine)},
+        "purchase_vine": [
+            {
+                "verified_purchase": vp,
+                "vine": vi,
+                "n_reviews": sum(c.values()),
+                "mean_rating": sum(k * v for k, v in c.items()) / sum(c.values()),
+                "negative_rate": (c[1] + c[2]) / sum(c.values()),
+            }
+            for (vp, vi), c in sorted(purchase_vine.items(), key=lambda kv: -sum(kv[1].values()))
+        ],
+        "yearly_label_share": {
+            y: {
+                "n": sum(c.values()),
+                "negative": c[0] / sum(c.values()),
+                "neutral": c[1] / sum(c.values()),
+                "positive": c[2] / sum(c.values()),
+            }
+            for y, c in sorted(yearly_label.items())
+        },
+        "customers_by_category_exact_vs_hll": {
+            c: {
+                "exact": len(cat_customers[c]),
+                "hll": round(cat_hll[c].estimate()),
+                "relative_error": abs(cat_hll[c].estimate() - len(cat_customers[c]))
+                / max(len(cat_customers[c]), 1),
+            }
+            for c in sorted(cat_customers)
         },
     }
 

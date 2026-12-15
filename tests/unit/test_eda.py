@@ -71,6 +71,9 @@ def test_athena_eda_queries_cover_lecture_questions():
         "customer_activity",
         "product_popularity",
         "helpfulness",
+        "helpfulness_by_rating",
+        "purchase_vine",
+        "yearly_labels",
     ]:
         assert name in q and "dsoaws.amazon_reviews_parquet" in q[name]
     assert "APPROX_DISTINCT(customer_id)" in q["dataset_summary"]

@@ -11,6 +11,7 @@ dependencies = [
     "boto3>=1.34",
     "datasketch>=1.6",
     "duckdb>=1.0",
+    "fastapi>=0.168.0",
     "joblib>=1.4",
     "lightgbm>=4.3",
     "matplotlib>=3.8",
@@ -23,6 +24,7 @@ dependencies = [
     "scikit-learn>=1.4",
     "scipy>=1.12",
     "seaborn>=0.13",
+    "uvicorn>=0.57.0",
     "xxhash>=3.4",
 ]
 
@@ -39,6 +41,7 @@ ars-predict = "amazon_review_sentiment.predict:main"
 
 [dependency-groups]
 dev = [
+    "httpx2>=2.18.1",
     "ipykernel>=6.29",
     "moto[s3]>=5.0",
     "pytest>=8.0",

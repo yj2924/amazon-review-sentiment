@@ -136,7 +136,13 @@ display(Image(FIGURES / "monthly_trend.png"))""",
             "code",
             """print(eda["customer_activity"])
 print(eda["product_popularity"]["share_reviews_top10_products"])
-eda["helpfulness"]""",
+pd.DataFrame(eda["helpfulness"]["by_star_rating"]).T.round(3)""",
+        ),
+        (
+            "code",
+            """display(pd.DataFrame(eda["purchase_vine"]).round(3))
+display(pd.DataFrame(eda["yearly_label_share"]).T.round(3))
+pd.DataFrame(eda["customers_by_category_exact_vs_hll"]).T""",
         ),
         ("code", ATHENA.replace("{name}", "monthly_trends")),
     ],
@@ -184,6 +190,15 @@ pd.DataFrame(r["macro_f1_by_category"]).T.round(3)""",
 display(Image(FIGURES / "learning_curve_logistic_regression.png"))""",
         ),
         ("code", 'load("online_training.json")'),
+        (
+            "code",
+            """imb = load("class_imbalance.json")
+display(pd.DataFrame({k: {"n_train": v["n_train"], "test_macro_f1": v["test"]["macro_f1"],
+                          "test_balanced_accuracy": v["test"]["balanced_accuracy"],
+                          **{f"recall_{c}": x for c, x in v["test"]["recall"].items()}}
+                      for k, v in imb.items()}).T.round(3))
+display(Image(FIGURES / "class_balance.png"))""",
+        ),
         (
             "code",
             """import sqlite3
