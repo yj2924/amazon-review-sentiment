@@ -94,7 +94,7 @@ bootstrap interval over customers:
    reviews: 0.677 [0.655, 0.700]; logistic regression on the same subset 0.750
    [0.728, 0.767]. DistilBERT finds few neutral reviews (F1 0.25 vs 0.43).
 
-Logistic regression per-class F1: negative 0.85, neutral 0.47, positive 0.96. The neutral
+Logistic regression per-class F1: negative 0.854, neutral 0.472, positive 0.955. The neutral
 class is the hard one (3-star reviews mix praise and complaints). The learning curve rises
 from 0.663 (4k training reviews) to 0.741 (79k) without flattening, so more data helps.
 
