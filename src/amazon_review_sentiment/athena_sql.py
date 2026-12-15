@@ -107,6 +107,26 @@ SELECT verified_purchase,
 FROM {table}
 GROUP BY verified_purchase
 ORDER BY verified_purchase""",
+        "purchase_vine": f"""
+SELECT verified_purchase,
+       vine,
+       COUNT(*) AS n_reviews,
+       AVG(star_rating) AS mean_rating,
+       AVG(CASE WHEN star_rating <= 2 THEN 1.0 ELSE 0.0 END) AS negative_rate
+FROM {table}
+WHERE star_rating BETWEEN 1 AND 5
+GROUP BY verified_purchase, vine
+ORDER BY n_reviews DESC""",
+        "yearly_labels": f"""
+SELECT YEAR(review_date) AS year,
+       COUNT(*) AS n_reviews,
+       AVG(CASE WHEN star_rating <= 2 THEN 1.0 ELSE 0.0 END) AS negative_share,
+       AVG(CASE WHEN star_rating = 3 THEN 1.0 ELSE 0.0 END) AS neutral_share,
+       AVG(CASE WHEN star_rating >= 4 THEN 1.0 ELSE 0.0 END) AS positive_share
+FROM {table}
+WHERE review_date IS NOT NULL AND star_rating BETWEEN 1 AND 5
+GROUP BY 1
+ORDER BY 1""",
         "missing_data": f"""
 SELECT COUNT(*) AS n,
        AVG(CASE WHEN review_headline IS NULL OR review_headline = '' THEN 1.0 ELSE 0.0 END)
@@ -157,6 +177,16 @@ LIMIT 20""",
 SELECT AVG(CASE WHEN total_votes > 0 THEN 1.0 ELSE 0.0 END) AS share_with_votes,
        SUM(helpful_votes) * 1.0 / NULLIF(SUM(total_votes), 0) AS helpful_vote_ratio
 FROM {table}""",
+        "helpfulness_by_rating": f"""
+SELECT star_rating,
+       COUNT(*) AS n_reviews,
+       AVG(helpful_votes * 1.0 / total_votes) AS mean_helpful_ratio,
+       SUM(helpful_votes) * 1.0 / SUM(total_votes) AS pooled_ratio
+FROM {table}
+WHERE total_votes > 0 AND helpful_votes BETWEEN 0 AND total_votes
+  AND star_rating BETWEEN 1 AND 5
+GROUP BY star_rating
+ORDER BY star_rating""",
     }
 
 
