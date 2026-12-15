@@ -217,23 +217,40 @@ pd.read_sql_query(
             "md",
             """# 04 Transformer model (optional M5)
 
-DistilBERT (`distilbert-base-uncased`) fine-tuned on the same split
-(`train_transformer.py`). It needs the deep-learning extra and preferably a GPU:
+DistilBERT (`distilbert-base-uncased`) fine-tuned on the same temporal split
+(`train_transformer.py`). It needs the deep-learning extra and preferably a GPU. This
+snapshot was run on CPU with `configs/config_cpu_transformer.yaml` (inputs of at most 128
+tokens, 2 epochs) on 6,000 random training reviews, and scored on a random subset of 5,000
+test reviews; logistic regression is scored on the same subset for comparison:
 
 ```bash
 uv sync --extra deep-learning
-uv run python -m amazon_review_sentiment.train_transformer --max-train 20000
-uv run python -m amazon_review_sentiment.evaluate --model distilbert
+export ARS_CONFIG=configs/config_cpu_transformer.yaml
+uv run python -m amazon_review_sentiment.train_transformer --max-train 6000 --max-eval 2000
+uv run python -m amazon_review_sentiment.evaluate --model distilbert --max-test 5000
+uv run python -m amazon_review_sentiment.evaluate --model logistic_regression --max-test 5000
 ```""",
         ),
         ("code", SETUP),
         (
             "code",
-            """p = REPORTS / "distilbert_test_metrics.json"
+            """rows = {}
+for name in ["distilbert_subset5000", "logistic_regression_subset5000"]:
+    p = REPORTS / f"{name}_test_metrics.json"
+    if p.exists():
+        r = load(f"{name}_test_metrics.json")
+        rows[name] = {"n_test": r["n_test"], "macro_f1": r["macro_f1"],
+                      "ci_low": r["macro_f1_ci95_cluster_bootstrap"][0],
+                      "ci_high": r["macro_f1_ci95_cluster_bootstrap"][1],
+                      "balanced_accuracy": r["balanced_accuracy"],
+                      "ms_per_review": r["predict_ms_per_review"]}
+pd.DataFrame(rows).T.round(4) if rows else print("M5 not run in this snapshot.")""",
+        ),
+        (
+            "code",
+            """p = FIGURES / "distilbert_subset5000_confusion.png"
 if p.exists():
-    display(load("distilbert_test_metrics.json"))
-else:
-    print("M5 not run in this snapshot (optional; CPU-only environment).")""",
+    display(Image(p))""",
         ),
     ],
 }

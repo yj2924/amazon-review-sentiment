@@ -20,7 +20,11 @@ from amazon_review_sentiment.config import load_config
 
 
 def fine_tune(
-    sample: pd.DataFrame, cfg: dict, output_dir: str, max_train: int | None = None
+    sample: pd.DataFrame,
+    cfg: dict,
+    output_dir: str,
+    max_train: int | None = None,
+    max_eval: int | None = None,
 ) -> dict:
     try:
         import torch
@@ -47,8 +51,11 @@ def fine_tune(
     train = sample[sample["split"] == "train"]
     if max_train and len(train) > max_train:  # CPU budget: fine-tune on a subsample
         train = train.sample(max_train, random_state=cfg["project"]["random_seed"])
+    val = sample[sample["split"] == "validation"]
+    if max_eval and len(val) > max_eval:  # CPU budget: validate on a subsample each epoch
+        val = val.sample(max_eval, random_state=cfg["project"]["random_seed"])
     train_ds = to_dataset(train)
-    val_ds = to_dataset(sample[sample["split"] == "validation"])
+    val_ds = to_dataset(val)
 
     def metrics(eval_pred):
         logits, labels = eval_pred
@@ -80,7 +87,9 @@ def fine_tune(
     return trainer.evaluate()
 
 
-def predict_proba(texts: list[str], model_dir: str, batch_size: int = 32) -> np.ndarray:
+def predict_proba(
+    texts: list[str], model_dir: str, batch_size: int = 32, max_length: int = 256
+) -> np.ndarray:
     """Class probabilities of a fine-tuned model saved in model_dir."""
     import torch
     from transformers import AutoModelForSequenceClassification, AutoTokenizer
@@ -102,7 +111,7 @@ def predict_proba(texts: list[str], model_dir: str, batch_size: int = 32) -> np.
                 texts[i : i + batch_size],
                 padding=True,
                 truncation=True,
-                max_length=256,
+                max_length=max_length,
                 return_tensors="pt",
             ).to(device)
             out.append(model(**enc).logits.softmax(dim=-1).cpu().numpy())
@@ -115,8 +124,9 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--sample", default=cfg["data"]["sample_path"])
     parser.add_argument("--out", default=str(Path(cfg["paths"]["models"]) / "distilbert"))
     parser.add_argument("--max-train", type=int, default=None)
+    parser.add_argument("--max-eval", type=int, default=None)
     args = parser.parse_args(argv)
-    result = fine_tune(pd.read_parquet(args.sample), cfg, args.out, args.max_train)
+    result = fine_tune(pd.read_parquet(args.sample), cfg, args.out, args.max_train, args.max_eval)
     out = Path(cfg["paths"]["reports"]) / "transformer_validation.json"
     out.write_text(json.dumps(result, indent=2, default=float))
     print(json.dumps(result, indent=2, default=float))

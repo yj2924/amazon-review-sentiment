@@ -132,3 +132,20 @@ def test_online_training_and_evaluation(pipeline):
     assert out["val_macro_f1"] is not None
     report = evaluate("online_sgd", sample, cfg)
     assert report["n_test"] == int((sample["split"] == "test").sum())
+
+
+def test_ingest_reads_gzip_tsv(tmp_path):
+    """The Learner Lab files are amazon_reviews_us_*_v1_00.tsv.gz (Hw3)."""
+    import gzip
+    import shutil
+
+    raw = tmp_path / "raw"
+    raw.mkdir()
+    src = Path(__file__).resolve().parents[1] / "fixtures" / "reviews_small.tsv"
+    with (
+        open(src, "rb") as f_in,
+        gzip.open(raw / "amazon_reviews_us_Gift_Card_v1_00.tsv.gz", "wb") as f_out,
+    ):
+        shutil.copyfileobj(f_in, f_out)
+    summary = ingest(str(raw), str(tmp_path / "processed"), 1000)
+    assert summary["rows_read"] == 305 and summary["rows_valid"] == 300

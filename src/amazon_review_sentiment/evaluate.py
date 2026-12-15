@@ -115,7 +115,11 @@ def load_predictor(model_name: str, cfg: dict):
         from amazon_review_sentiment.train_transformer import predict_proba
 
         def run(texts):
-            proba = predict_proba(list(texts), str(models / "distilbert"))
+            proba = predict_proba(
+                list(texts),
+                str(models / "distilbert"),
+                max_length=cfg["transformer"]["max_length"],
+            )
             return proba.argmax(axis=1), proba
 
         return run
@@ -124,13 +128,26 @@ def load_predictor(model_name: str, cfg: dict):
 
 
 def evaluate(
-    model_name: str, sample: pd.DataFrame, cfg: dict, with_learning_curve: bool = False
+    model_name: str,
+    sample: pd.DataFrame,
+    cfg: dict,
+    with_learning_curve: bool = False,
+    max_test: int | None = None,
 ) -> dict:
-    """Score a saved model on the test split and write the report and figures."""
+    """Score a saved model on the test split and write the report and figures.
+
+    With max_test, a random subset of the test split of that size is scored (same seed for
+    every model, so models can be compared on identical reviews) and the outputs are named
+    <model>_subset<max_test>.
+    """
     run = load_predictor(model_name, cfg)
     test = sample[sample["split"] == "test"]
     if test.empty:
         raise ValueError("sample has no 'test' rows")
+    tag = model_name
+    if max_test and max_test < len(test):
+        test = test.sample(n=max_test, random_state=cfg["project"]["random_seed"])
+        tag = f"{model_name}_subset{max_test}"
     t0 = time.perf_counter()
     pred, proba = run(test["text"])
     predict_seconds = time.perf_counter() - t0
@@ -159,6 +176,7 @@ def evaluate(
     report = {
         "model": model_name,
         "n_test": int(len(test)),
+        "test_subset": bool(tag != model_name),
         **compute_metrics(y, pred, proba),
         "macro_f1_ci95_cluster_bootstrap": [lo, hi],
         "quadratic_kappa": float(cohen_kappa_score(y, pred, weights="quadratic")),
@@ -181,7 +199,7 @@ def evaluate(
     )
     ax.set_title(f"{model_name} (test, row-normalised)")
     fig.tight_layout()
-    fig.savefig(figures / f"{model_name}_confusion.png", dpi=150)
+    fig.savefig(figures / f"{tag}_confusion.png", dpi=150)
     plt.close(fig)
 
     if with_learning_curve:
@@ -204,7 +222,7 @@ def evaluate(
 
     reports = Path(cfg["paths"]["reports"])
     reports.mkdir(parents=True, exist_ok=True)
-    (reports / f"{model_name}_test_metrics.json").write_text(json.dumps(report, indent=2))
+    (reports / f"{tag}_test_metrics.json").write_text(json.dumps(report, indent=2))
     return report
 
 
@@ -218,9 +236,12 @@ def main(argv: list[str] | None = None) -> None:
     )
     parser.add_argument("--sample", default=cfg["data"]["sample_path"])
     parser.add_argument("--learning-curve", action="store_true")
+    parser.add_argument("--max-test", type=int, default=None, help="score a random test subset")
     args = parser.parse_args(argv)
     sample = pd.read_parquet(args.sample)
-    report = evaluate(args.model, sample, cfg, with_learning_curve=args.learning_curve)
+    report = evaluate(
+        args.model, sample, cfg, with_learning_curve=args.learning_curve, max_test=args.max_test
+    )
     print(
         json.dumps(
             {

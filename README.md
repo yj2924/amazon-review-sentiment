@@ -21,10 +21,12 @@ are proxy labels for sentiment, not independently annotated ground truth.
 
 ## 2. Data
 
-1. Source: Amazon Customer Reviews (US), Kaggle copy of the retired AWS dataset (Lecture 10),
-   loaded into S3 and registered in Athena as `dsoaws.amazon_reviews_tsv`, then converted
-   with CTAS into the Parquet table `dsoaws.amazon_reviews_parquet` partitioned by
-   `product_category` (Lecture 11, SQL in `src/amazon_review_sentiment/athena_sql.py`).
+1. Source: Amazon Customer Reviews (US), files amazon_reviews_us_*_v1_00.tsv.gz of the three
+   categories copied in Hw3 from the class bucket s3://demoawsbucket-1111/amazon_reviews_us/
+   (also on Kaggle, Lecture 10), loaded into S3 and registered in Athena as
+   `dsoaws.amazon_reviews_tsv`, then converted with CTAS into the Parquet table
+   `dsoaws.amazon_reviews_parquet` partitioned by `product_category`
+   (Lecture 11, SQL in `src/amazon_review_sentiment/athena_sql.py`).
 2. 396,601 reviews, October 2004 to August 2015: Gift Card 149,086, Digital_Video_Games
    145,431, Digital_Software 102,084. All rows pass the data quality checks; 345,076
    customers and 12,724 products.
@@ -87,7 +89,10 @@ bootstrap interval over customers:
 4. M3 Hashing + SGD (in memory): **0.768 [0.762, 0.775]**, 0.04 ms per review.
    Out of core on all training reviews (3 epochs, `partial_fit`): 0.725 [0.720, 0.730].
 5. M4 TF-IDF + truncated SVD (100) + LightGBM: 0.667 [0.662, 0.672].
-6. M5 DistilBERT: implemented, optional, not run (no GPU).
+6. M5 DistilBERT (optional), CPU budget (`configs/config_cpu_transformer.yaml`: 6,000
+   training reviews, 128 tokens, 2 epochs), scored on a random subset of 5,000 test
+   reviews: 0.677 [0.655, 0.700]; logistic regression on the same subset 0.750
+   [0.728, 0.767]. DistilBERT finds few neutral reviews (F1 0.25 vs 0.43).
 
 Logistic regression per-class F1: negative 0.85, neutral 0.47, positive 0.96. The neutral
 class is the hard one (3-star reviews mix praise and complaints). The learning curve rises
