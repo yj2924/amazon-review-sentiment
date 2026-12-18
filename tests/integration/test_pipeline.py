@@ -37,9 +37,9 @@ def test_ingest_writes_partitioned_parquet(pipeline):
     assert sum(summary["rejected"].values()) == 5
     parts = {p.name for p in Path(cfg["data"]["processed_path"]).iterdir()}
     assert parts == {
-        "product_category=Digital_Software",
-        "product_category=Digital_Video_Games",
-        "product_category=Gift%20Card",  # pyarrow URI-encodes partition values
+        "product_category=Automotive",
+        "product_category=Toys",
+        "product_category=Wireless",
     }
     assert ds.dataset(cfg["data"]["processed_path"], format="parquet").count_rows() == 300
 
@@ -52,7 +52,7 @@ def test_eda_on_parquet(pipeline):
     assert abs(stats["unique_customers_hll"] - stats["unique_customers_exact"]) <= 6
     assert stats["duplicate_review_ids"] == 0
     assert 0 <= stats["cramers_v_verified_rating"] <= 1
-    assert set(stats["category_stats"]) == {"Digital_Software", "Digital_Video_Games", "Gift Card"}
+    assert set(stats["category_stats"]) == {"Automotive", "Toys", "Wireless"}
     assert stats["customer_activity"]["max_reviews_one_customer"] >= 1
     assert sum(r["n_reviews"] for r in stats["purchase_vine"]) == 300
     assert sum(v["n"] for v in stats["yearly_label_share"].values()) == 300
@@ -93,9 +93,9 @@ def test_train_evaluate_predict(pipeline):
     assert np.array(report["confusion_matrix"]).sum() == report["n_test"]
     assert -1 <= report["quadratic_kappa"] <= 1
     assert set(report["macro_f1_by_category"]) <= {
-        "Digital_Software",
-        "Digital_Video_Games",
-        "Gift Card",
+        "Automotive",
+        "Toys",
+        "Wireless",
     }
     assert Path(cfg["paths"]["figures"], "logistic_regression_confusion.png").exists()
     saved = json.loads(
@@ -106,7 +106,7 @@ def test_train_evaluate_predict(pipeline):
 
     model = load_model("logistic_regression", cfg["paths"]["models"])
     preds = predict_texts(
-        model, ["Terrible, the code did not work, waste of money!", "Great game, love it"]
+        model, ["Terrible, the part did not fit, waste of money!", "Great toy, love it"]
     )
     assert len(preds) == 2
     for p in preds:
@@ -144,7 +144,7 @@ def test_ingest_reads_gzip_tsv(tmp_path):
     src = Path(__file__).resolve().parents[1] / "fixtures" / "reviews_small.tsv"
     with (
         open(src, "rb") as f_in,
-        gzip.open(raw / "amazon_reviews_us_Gift_Card_v1_00.tsv.gz", "wb") as f_out,
+        gzip.open(raw / "amazon_reviews_us_Wireless_v1_00.tsv.gz", "wb") as f_out,
     ):
         shutil.copyfileobj(f_in, f_out)
     summary = ingest(str(raw), str(tmp_path / "processed"), 1000)

@@ -26,7 +26,7 @@ def _toy_sample(n_copies: int = 12) -> pd.DataFrame:
     rows = []
     for i in range(n_copies):
         for text, label in zip(X, Y, strict=True):
-            cat = ["Digital_Software", "Gift Card"][i % 2]
+            cat = ["Automotive", "Wireless"][i % 2]
             split = "train" if i < 8 else ("validation" if i < 10 else "test")
             rows.append(
                 {"text": f"{text} {i}", "label": label, "product_category": cat, "split": split}
@@ -36,7 +36,7 @@ def _toy_sample(n_copies: int = 12) -> pd.DataFrame:
         {
             "text": f"great excellent {i}",
             "label": 2,
-            "product_category": "Gift Card",
+            "product_category": "Wireless",
             "split": "train",
         }
         for i in range(30)
