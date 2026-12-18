@@ -8,8 +8,8 @@
   "weighted_f1": 0.6689922272380163,
   "log_loss": 8.315226420054541,
   "macro_f1_ci95_cluster_bootstrap": [
-    0.2891129537583523,
-    0.29062069643228
+    0.28922640659849636,
+    0.29053385249887437
   ],
   "quadratic_kappa": 0.0,
   "macro_roc_auc": 0.5,
@@ -64,6 +64,6 @@
       44511
     ]
   ],
-  "predict_seconds": 0.0012642889996641316,
-  "predict_ms_per_review": 2.185120723939459e-05
+  "predict_seconds": 0.0008404529999097576,
+  "predict_ms_per_review": 1.4525881883713124e-05
 }

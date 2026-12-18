@@ -2,68 +2,68 @@
   "model": "distilbert",
   "n_test": 5000,
   "test_subset": true,
-  "accuracy": 0.912,
-  "balanced_accuracy": 0.6575891537089588,
-  "macro_f1": 0.6774571316830671,
-  "weighted_f1": 0.9044613270524292,
-  "log_loss": 0.285931259393692,
+  "accuracy": 0.8846,
+  "balanced_accuracy": 0.6884897086288121,
+  "macro_f1": 0.7042445461678993,
+  "weighted_f1": 0.8789292245359875,
+  "log_loss": 0.35254794359207153,
   "macro_f1_ci95_cluster_bootstrap": [
-    0.6547548230557889,
-    0.6996866858890622
+    0.6838045054595518,
+    0.723831399294387
   ],
-  "quadratic_kappa": 0.8311147756469033,
-  "macro_roc_auc": 0.9400488719321345,
+  "quadratic_kappa": 0.8088240401872299,
+  "macro_roc_auc": 0.9288634775174289,
   "per_class": {
     "negative": {
-      "precision": 0.8514492753623188,
-      "recall": 0.8011363636363636,
-      "f1-score": 0.8255269320843092,
-      "support": 880.0
+      "precision": 0.8107752956636005,
+      "recall": 0.7702871410736579,
+      "f1-score": 0.7900128040973111,
+      "support": 801.0
     },
     "neutral": {
-      "precision": 0.3412698412698413,
-      "recall": 0.19369369369369369,
-      "f1-score": 0.2471264367816092,
-      "support": 222.0
+      "precision": 0.4315068493150685,
+      "recall": 0.33157894736842103,
+      "f1-score": 0.375,
+      "support": 380.0
     },
     "positive": {
-      "precision": 0.9421651013346515,
-      "recall": 0.9779374037968189,
-      "f1-score": 0.959718026183283,
-      "support": 3898.0
+      "precision": 0.9323536863440588,
+      "recall": 0.9636030374443572,
+      "f1-score": 0.9477208344063868,
+      "support": 3819.0
     }
   },
   "macro_f1_by_category": {
-    "Digital_Software": {
-      "n": 1571,
-      "macro_f1": 0.6749378072907485
+    "Automotive": {
+      "n": 1107,
+      "macro_f1": 0.7070354652503911
     },
-    "Digital_Video_Games": {
-      "n": 1365,
-      "macro_f1": 0.6713234961395144
+    "Toys": {
+      "n": 1298,
+      "macro_f1": 0.7112652586693825
     },
-    "Gift Card": {
-      "n": 2064,
-      "macro_f1": 0.6283372450274854
+    "Wireless": {
+      "n": 2595,
+      "macro_f1": 0.6980798898660657
     }
   },
   "confusion_matrix": [
     [
-      705,
-      42,
-      133
+      617,
+      74,
+      110
     ],
     [
-      78,
-      43,
-      101
+      97,
+      126,
+      157
     ],
     [
-      45,
-      41,
-      3812
+      47,
+      92,
+      3680
     ]
   ],
-  "predict_seconds": 273.7498057309999,
-  "predict_ms_per_review": 54.74996114619998
+  "predict_seconds": 189.59278675199994,
+  "predict_ms_per_review": 37.918557350399986
 }

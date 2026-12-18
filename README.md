@@ -5,11 +5,12 @@
 STAT 5293 (Columbia, Fall 2026, Prof. Slavov), final project v2. Author: Yuxuan Ji (yj2924).
 
 An end-to-end data science and ML engineering project: the Amazon Customer Reviews data of
-the three product categories used in Lectures 10-11 and Hw3 (Digital_Software,
-Digital_Video_Games, Gift Card) are accessed in Amazon S3 and Athena (AWS Academy Learner
-Lab), explored without loading the data into memory, and used to train sentiment
-classifiers of increasing complexity; the software is tested and maintained on GitHub with
-GitHub Actions. The structure follows Lectures 19, 22-23 and 24.
+the four product categories assigned to me by Prof. Slavov (Automotive, Books, Toys,
+Wireless; about 20.5 million reviews, 10 GB of TSV) are stored in Amazon S3, converted to a
+partitioned Parquet table and explored with Athena (AWS Academy Learner Lab) without
+loading the data into memory, and used to train sentiment classifiers of increasing
+complexity; the software is tested and maintained on GitHub with GitHub Actions. The
+structure follows Lectures 19, 22-23 and 24.
 
 ## 1. Problem
 
@@ -21,86 +22,117 @@ are proxy labels for sentiment, not independently annotated ground truth.
 
 ## 2. Data
 
-1. Source: Amazon Customer Reviews (US), files amazon_reviews_us_*_v1_00.tsv.gz of the three
-   categories copied in Hw3 from the class bucket s3://demoawsbucket-1111/amazon_reviews_us/
-   (also on Kaggle, Lecture 10), loaded into S3 and registered in Athena as
-   `dsoaws.amazon_reviews_tsv`, then converted with CTAS into the Parquet table
-   `dsoaws.amazon_reviews_parquet` partitioned by `product_category`
-   (Lecture 11, SQL in `src/amazon_review_sentiment/athena_sql.py`).
-2. 396,601 reviews, October 2004 to August 2015: Gift Card 149,086, Digital_Video_Games
-   145,431, Digital_Software 102,084. All rows pass the data quality checks; 345,076
-   customers and 12,724 products.
-3. Fields: marketplace, customer_id, review_id, product_id, product_parent, product_title,
+1. Source: Amazon Customer Reviews (US), files `amazon_reviews_us_Automotive_v1_00.tsv`,
+   `amazon_reviews_us_Books_v1_02.tsv`, `amazon_reviews_us_Toys_v1_00.tsv` and
+   `amazon_reviews_us_Wireless_v1_00.tsv` (Books is the single file Books_v1_02 of the
+   Kaggle dataset `cynthiarempel/amazon-us-customer-reviews-dataset`, Lecture 10). The class
+   bucket holds only the Hw3 files, so `scripts/kaggle_to_s3.py` streams the four files
+   from Kaggle straight into the Learner Lab bucket (prefix `final-project/tsv/`) without
+   using local disk.
+2. In Athena the files are registered as `dsoaws_final.amazon_reviews_tsv` and converted
+   with CTAS into the Parquet table `dsoaws_final.amazon_reviews_parquet` partitioned by
+   `product_category` (Lecture 11; SQL in `src/amazon_review_sentiment/athena_sql.py`). A
+   separate database and S3 prefix keep the project apart from the Hw3 tables.
+3. 20,486,732 reviews, June 1995 to August 2015: Wireless 9,002,021, Toys 4,864,249,
+   Automotive 3,514,942, Books 3,105,520. All rows pass the data quality checks; 9,614,415
+   customers and 3,113,261 products. Books_v1_02 contains reviews from 1995 to 2005 only.
+4. Fields: marketplace, customer_id, review_id, product_id, product_parent, product_title,
    product_category, star_rating, helpful_votes, total_votes, vine, verified_purchase,
    review_headline, review_body, review_date.
-4. No review data is stored in this repository; the test fixture is synthetic.
+5. No review data is stored in this repository; the test fixture is synthetic.
 
 ## 3. Results
 
-### 3.1 Exploratory data analysis (reports/eda_summary.json, reports/figures)
+### 3.1 Exploratory data analysis (reports/eda_summary.json, reports/athena, reports/figures)
 
-1. Rating distribution: 5 stars 64.7%, 4 stars 11.8%, 3 stars 5.8%, 2 stars 4.1%,
-   1 star 13.5%. After recoding: positive 76.6%, neutral 5.8%, negative 17.6%; strong class
-   imbalance, so macro-F1 is the primary metric and models use balanced class weights.
-2. Distinct customers: exact 345,076; own HyperLogLog (16 KB of registers, expected
-   relative error 0.81%) 347,628 (error 0.74%); datasketch HyperLogLog 343,803 (0.37%). The
-   exact Python set needs about 34 MB. Distinct products: exact 12,724, HyperLogLog 12,728.
-3. Ratings differ by category (Cramer's V = 0.27): share of 4-5 stars 93.6% for Gift Card,
-   69.5% for Digital_Video_Games, 61.8% for Digital_Software.
-4. Verified purchases are more positive: 78.6% [78.5%, 78.7%] vs 66.4% [66.1%, 66.8%]
-   4-5 stars (Wilson 95% intervals; Cramer's V = 0.12).
-5. Review length: negative reviews are longer (median 247 characters for 1 star vs 120 for
-   5 stars).
-6. Customer activity is heavy-tailed but most customers write one review (91.1%); the top 1%
-   of customers write 5.8% of the reviews. Product popularity is concentrated: the 10 most
-   reviewed products have 19.6% of the reviews.
-7. Duplicates: no duplicated review_id; 33,688 reviews repeat an earlier headline + body
+1. Rating distribution: 5 stars 58.9%, 4 stars 16.5%, 3 stars 8.3%, 2 stars 5.6%,
+   1 star 10.7%. After recoding: positive 75.4%, neutral 8.3%, negative 16.3%; strong class
+   imbalance, so macro-F1 is the primary metric.
+2. Distinct customers: exact 9,614,415 (count of distinct 64-bit hashes, one pass);
+   own HyperLogLog with 2^14 registers (16 KB, expected relative error 0.81%) 9,537,950,
+   error 0.80%. Distinct products: exact 3,113,261, HyperLogLog 3,090,350 (0.74%). By
+   category the error of the distinct-customer estimate is 0.01% to 1.28%. On the 1% sample
+   an exact Python set of customer_id needs 18 MB for 196,506 values, so about 0.9 GB for all
+   customers; datasketch HyperLogLog gives a similar error (1.0%).
+3. Ratings differ by category, but the effect is small (Cramer's V = 0.07): share of 4-5
+   stars 80.4% for Automotive, 79.1% for Toys, 78.9% for Books and 70.3% for Wireless
+   (Wireless has 20.7% negative reviews, the others about 13%).
+4. Verified and non-verified purchases have the same share of 4-5 stars (75.4% each;
+   Cramer's V = 0.02). Vine reviews (65,243) are rarely negative (6.5% vs 16.3%).
+5. Review length: median review_body length 185 characters for 1 star, 234 for 2 stars,
+   220 for 3 stars, 214 for 4 stars and 147 for 5 stars; half of all reviews have at most
+   50 words.
+6. Customer activity: 64.9% of customers write one review; the top 1% of customers write
+   13.6% of the reviews (the most active customer wrote 21,926). The 10 most reviewed
+   products have 0.5% of the reviews.
+7. Duplicates: no duplicated review_id; 1,607,481 reviews repeat an earlier headline + body
    (mostly short texts such as "Five Stars / Great").
-8. Missing data: review_body empty in 3 reviews; no other field is missing.
-9. Vine program: none of the 396,601 reviews is a Vine review; verified purchases have mean
-   rating 4.18 and 15.7% negative reviews, non-verified 3.71 and 27.3%.
-10. Helpfulness: 29.2% of reviews received votes; the pooled share of helpful votes is
-    between 0.66 and 0.71 for every star rating.
-11. Temporal patterns (label shift): the share of negative reviews is 19.4% in 2013 (end of
-    the training period), 15.3% in 2014 (validation) and 18.0% in 2015 (test).
-12. HyperLogLog by category: relative error of the distinct-customer estimate 0.59% to 0.86%.
+8. Missing data: review_body empty in 1,413 reviews and review_headline in 43; no other
+   field is missing.
+9. Helpfulness: 40.7% of reviews received votes; the pooled share of helpful votes rises
+   from 0.55 for 1-star to 0.85 for 5-star reviews.
+10. Temporal patterns: volume grows from 1.3 million reviews in 2012 to 5.8 million in 2015.
+    The share of negative reviews is 17.5% in 2013 (end of the training period), 16.3% in
+    2014 (validation) and 15.7% in 2015 (test), a label shift between the periods of the
+    temporal split.
 
-### 3.2 Class imbalance (reports/class_imbalance.json)
+### 3.2 Hash sample and split
+
+Hash sample of 1% of the reviews (xxhash64 of review_id, identical to the Athena query):
+204,894 reviews. Temporal split: train before 2014-01-01 (92,219), validation 2014
+(54,816), test 2015 (57,859). Because Books ends in 2005, all Books reviews are in the
+training split; a customer-level split (`configs/config_customer_split.yaml`) checks the
+models on Books as well (section 3.5).
+
+### 3.3 Class imbalance (reports/class_imbalance.json)
 
 Logistic regression on the same training split, three strategies (test macro-F1, balanced
 accuracy, recall of the neutral class):
 
-1. No correction: 0.743, 0.701, neutral recall 0.30.
-2. Balanced class weights n / (3 n_k): **0.760**, 0.804, neutral recall 0.62 (used by the
-   models).
+1. No correction: 0.775, 0.738, neutral recall 0.43.
+2. Balanced class weights n / (3 n_k): 0.770, **0.813**, neutral recall **0.68** (used by
+   the models).
 3. Downsampling every (category, label) group to the smallest group, as in Lecture 15
-   (6,678 training reviews): 0.683, 0.770, neutral recall 0.70.
+   (9,708 training reviews): 0.721, 0.787, neutral recall 0.71.
 
-### 3.3 Sentiment models (test split = 2015, 54,902 reviews)
+Class weights cost 0.005 of macro-F1 but find 25 percentage points more neutral reviews.
 
-Hash sample of 50% of the reviews (197,855), temporal split: train before 2014-01-01
-(79,281), validation 2014 (63,672), test 2015 (54,902). Macro-F1 with a 95% cluster
-bootstrap interval over customers:
+### 3.4 Sentiment models (test split = 2015, 57,859 reviews)
 
-1. M0 Dummy (majority class): 0.290 (accuracy 0.770).
-2. M1 Multinomial Naive Bayes, TF-IDF: 0.616 [0.610, 0.623].
-3. M2 Logistic regression, TF-IDF 1-2 grams, balanced: **0.760 [0.755, 0.766]**, balanced
-   accuracy 0.805, quadratic kappa 0.858, macro ROC AUC 0.965.
-4. M3 Hashing + SGD (in memory): **0.768 [0.762, 0.775]**, 0.04 ms per review.
-   Out of core on all training reviews (3 epochs, `partial_fit`): 0.725 [0.720, 0.730].
-5. M4 TF-IDF + truncated SVD (100) + LightGBM: 0.667 [0.662, 0.672].
+Macro-F1 with a 95% cluster bootstrap interval over customers:
+
+1. M0 Dummy (majority class): 0.290 (accuracy 0.769).
+2. M1 Multinomial Naive Bayes, TF-IDF: 0.627 [0.621, 0.632].
+3. M2 Logistic regression, TF-IDF 1-2 grams, balanced: **0.770 [0.765, 0.775]**, balanced
+   accuracy 0.813, quadratic kappa 0.849, macro ROC AUC 0.961.
+4. M3 Hashing + SGD (in memory): **0.773 [0.768, 0.779]**, 0.04 ms per review. Out of core
+   on all 9.2 million training reviews of the full data (3 epochs of `partial_fit`,
+   constant memory, 41 minutes on 2 CPU cores): 0.759 [0.754, 0.763].
+5. M4 TF-IDF + truncated SVD (100) + LightGBM: 0.666 [0.661, 0.670].
 6. M5 DistilBERT (optional), CPU budget (`configs/config_cpu_transformer.yaml`: 6,000
    training reviews, 128 tokens, 2 epochs), scored on a random subset of 5,000 test
-   reviews: 0.677 [0.655, 0.700]; logistic regression on the same subset 0.750
-   [0.728, 0.767]. DistilBERT finds few neutral reviews (F1 0.25 vs 0.43).
+   reviews: 0.704 [0.684, 0.724]; logistic regression on the same subset 0.775
+   [0.760, 0.792]. DistilBERT finds fewer neutral reviews (F1 0.38 vs 0.54) and needs
+   38 ms per review on CPU.
 
-Logistic regression per-class F1: negative 0.854, neutral 0.472, positive 0.955. The neutral
-class is the hard one (3-star reviews mix praise and complaints). The learning curve rises
-from 0.663 (4k training reviews) to 0.741 (79k) without flattening, so more data helps.
+Logistic regression per-class F1: negative 0.838, neutral 0.525, positive 0.948. The
+neutral class is the hard one (3-star reviews mix praise and complaints). Macro-F1 by
+category: Automotive 0.764, Toys 0.766, Wireless 0.772. The learning curve rises from 0.688
+(4.6k training reviews) to 0.760 (92k) and is flattening; training the linear model on 100
+times more reviews (M3 out of core) does not improve it further.
+
+### 3.5 Generalizability: customer-level split
+
+With a hash of customer_id (80 / 10 / 10; no customer in two splits) Books is also in the
+test split (20,558 test reviews): logistic regression 0.742 [0.734, 0.750], hashing + SGD
+0.751 [0.743, 0.760]. Books is the hardest category (logistic regression 0.668 vs 0.739 to
+0.760 for the others). Book reviews often describe the story and characters, so their
+sentiment words may be about the book's content rather than the customer's opinion (a likely reason, not
+tested here).
 
 ## 4. How to run
 
-### 4.1 AWS Academy Learner Lab (SageMaker notebook instance)
+### 4.1 AWS Academy Learner Lab (SageMaker notebook instance, Athena backend)
 
 ```bash
 # setup_init.txt of Lecture 22-23
@@ -112,29 +144,34 @@ uv --version && git --version && aws --version && gh --version
 git clone https://github.com/yj2924/amazon-review-sentiment.git ~/SageMaker/amazon-review-sentiment
 cd ~/SageMaker/amazon-review-sentiment
 uv sync --locked
-export ARS_BUCKET=<your Lab bucket>          # the bucket with amazon-reviews-pds/tsv/
-make athena-tables                           # Athena TSV + Parquet tables (if missing)
-REVIEWS_S3_URI=s3://$ARS_BUCKET/amazon-reviews-pds/tsv/ make download
-BACKEND=athena bash scripts/run_pipeline.sh
+export ARS_BUCKET=<your Lab bucket>
+bash scripts/download_data.sh                # Kaggle -> s3://$ARS_BUCKET/final-project/tsv/
+BACKEND=athena bash scripts/run_pipeline.sh  # Athena CTAS, Athena EDA, Athena sample, models
 ```
 
-### 4.2 Laptop
+With the Athena backend the 20 million reviews stay in S3: ingestion (CTAS), EDA and the hash
+sample run in Athena, and only the 1% sample (about 205,000 reviews) is copied to the
+notebook instance. The out-of-core model M3 streams the whole Parquet table five times; it
+runs with `ONLINE=1` (from S3) or with the local backend.
+
+### 4.2 Local backend (Linux or laptop with about 25 GB of free disk)
 
 ```bash
 uv sync --locked
-SOURCE=kaggle make download      # the three categories from Kaggle
-bash scripts/run_pipeline.sh
+SOURCE=kaggle make download      # the four files from Kaggle into data/raw
+bash scripts/run_pipeline.sh     # ingest, EDA, sample, models, tests
 make mlflow                      # laptop: http://127.0.0.1:5000 ; SageMaker: <notebook URL>/proxy/5000/
 ```
 
-Single steps: `make ingest`, `make eda`, `make athena-eda`, `make sample`, `make train`,
-`make online`, `make imbalance`, `make evaluate MODEL=logistic_regression`, `make test`,
-`make lint`.
+Single steps: `make ingest`, `make eda`, `make benchmark`, `make athena-eda`, `make sample`,
+`make train`, `make online`, `make imbalance`, `make evaluate MODEL=logistic_regression`,
+`make test`, `make lint`. Customer-level split:
+`ARS_CONFIG=configs/config_customer_split.yaml` before `sample`, `train` and `evaluate`.
 
 Predict from the command line or with the FastAPI service:
 
 ```bash
-uv run python -m amazon_review_sentiment.predict "The code did not work, waste of money!"
+uv run python -m amazon_review_sentiment.predict "The charger stopped working, waste of money!"
 make api                         # http://127.0.0.1:8000/docs
 curl -X POST http://127.0.0.1:8000/predict -H "Content-Type: application/json" \
      -d '{"headline": "Disappointing", "body": "Stopped working after two days."}'
@@ -145,7 +182,7 @@ curl -X POST http://127.0.0.1:8000/predict -H "Content-Type: application/json" \
 ```text
 amazon-review-sentiment/
 ├── .github/workflows/ci.yml
-├── configs/config.yaml
+├── configs/config.yaml  config_cpu_transformer.yaml  config_customer_split.yaml
 ├── data/{raw,processed,samples}/        (not in Git)
 ├── notebooks/01_data_quality.ipynb  02_eda.ipynb  03_statistical_models.ipynb
 │             04_transformer_models.ipynb
@@ -155,10 +192,11 @@ amazon-review-sentiment/
 │   ├── train.py  train_online.py  train_transformer.py  imbalance.py
 │   ├── evaluate.py  predict.py  api.py
 ├── tests/{unit,integration,fixtures}/
-├── scripts/download_data.sh  run_pipeline.sh  build_notebooks.py
-├── reports/  reports/figures/
+├── scripts/download_data.sh  kaggle_to_s3.py  run_pipeline.sh  build_notebooks.py
+├── reports/  reports/figures/  reports/athena/  reports/customer_split/
 ├── models/                              (not in Git)
 ├── .gitignore  .python-version  Makefile  pyproject.toml  uv.lock
+├── STAT5293_FinalReport_Yuxuan_Ji.pdf
 └── README.md
 ```
 
@@ -176,6 +214,7 @@ amazon-review-sentiment/
 ## 7. Limitations
 
 1. Star ratings are proxy labels; 3-star reviews are ambiguous.
-2. The data end in 2015 and cover three digital product categories only.
+2. The data end in 2015; Books covers 1995-2005 only, so the temporal test split has no
+   Books reviews (checked with the customer-level split).
 3. Reviews of one customer or product are not independent; intervals use a cluster
    bootstrap over customers.

@@ -6,9 +6,9 @@
     "datasketch_estimate": 198511,
     "datasketch_relative_error": 0.010205652458293465,
     "hll_expected_se": 0.008125,
-    "seconds_exact": 0.018422677999751613,
-    "seconds_hll": 0.058124122000208445,
-    "seconds_datasketch": 0.14216632699981346,
+    "seconds_exact": 0.025024009000048864,
+    "seconds_hll": 0.05777043299997331,
+    "seconds_datasketch": 0.13818525299996054,
     "hll_memory_bytes": 16384,
     "exact_set_memory_bytes": 17986760
   },
@@ -19,9 +19,9 @@
     "datasketch_estimate": 140582,
     "datasketch_relative_error": 0.007984811993633377,
     "hll_expected_se": 0.008125,
-    "seconds_exact": 0.01070367800002714,
-    "seconds_hll": 0.059681373000330495,
-    "seconds_datasketch": 0.142692913999781,
+    "seconds_exact": 0.015731843000025947,
+    "seconds_hll": 0.0565256429999863,
+    "seconds_datasketch": 0.13636127000006582,
     "hll_memory_bytes": 16384,
     "exact_set_memory_bytes": 11421934
   }
