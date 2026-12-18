@@ -9,21 +9,23 @@ aws:
   # AWS Academy Learner Lab; set the bucket with:  export ARS_BUCKET=<your bucket>
   region: us-east-1
   bucket: ${ARS_BUCKET}
-  tsv_prefix: amazon-reviews-pds/tsv/
-  database: dsoaws
+  # final project data under their own prefix and database, apart from the Hw3 tables
+  tsv_prefix: final-project/tsv/
+  parquet_prefix: final-project/parquet/
+  database: dsoaws_final
   tsv_table: amazon_reviews_tsv
   table: amazon_reviews_parquet
   athena_output: s3://${ARS_BUCKET}/athena-results/
 
 data:
-  # product categories assigned to this project (Lectures 10-11, Hw3)
-  categories: [Digital_Software, Digital_Video_Games, Gift Card]
+  # product categories assigned by Prof. Slavov (email of 12/17/2026); Books = Books_v1_02
+  categories: [Automotive, Books, Toys, Wireless]
   # local folder or s3:// prefix with the raw amazon_reviews_us_*.tsv(.gz) files
   raw_path: data/raw
   processed_path: data/processed/reviews
   sample_path: data/samples/reviews.parquet
   # share of reviews kept by hash sampling on review_id (xxhash64, as in Athena)
-  sample_fraction: 0.5
+  sample_fraction: 0.01
   chunksize: 100000
 
 split:

@@ -99,6 +99,22 @@ FROM {table}
 WHERE star_rating BETWEEN 1 AND 5
 GROUP BY product_category
 ORDER BY n_reviews DESC""",
+        "category_rating_counts": f"""
+SELECT product_category, star_rating, COUNT(*) AS n
+FROM {table}
+WHERE star_rating BETWEEN 1 AND 5
+GROUP BY product_category, star_rating
+ORDER BY product_category, star_rating""",
+        "length_words_hist": f"""
+SELECT CASE WHEN wc < 10 THEN 0 WHEN wc < 25 THEN 1 WHEN wc < 50 THEN 2
+            WHEN wc < 100 THEN 3 WHEN wc < 200 THEN 4 WHEN wc < 400 THEN 5
+            WHEN wc < 800 THEN 6 WHEN wc < 1600 THEN 7 WHEN wc < 3200 THEN 8 ELSE 9 END AS bin,
+       COUNT(*) AS n
+FROM (SELECT CARDINALITY(FILTER(REGEXP_SPLIT(TRIM(COALESCE(review_body, '')), '\\s+'),
+                                x -> x <> '')) AS wc
+      FROM {table})
+GROUP BY 1
+ORDER BY 1""",
         "verified_purchase": f"""
 SELECT verified_purchase,
        COUNT(*) AS n_reviews,
@@ -138,8 +154,10 @@ SELECT COUNT(*) AS n,
 FROM {table}""",
         "duplicates": f"""
 SELECT COUNT(*) - COUNT(DISTINCT review_id) AS duplicate_review_ids,
-       COUNT(*) - COUNT(DISTINCT CONCAT(COALESCE(review_headline, ''), '|',
-                                       COALESCE(review_body, ''))) AS duplicate_texts
+       COUNT(*) - COUNT(DISTINCT xxhash64(to_utf8(CONCAT(COALESCE(review_headline, ''),
+                                                       chr(31),
+                                                       COALESCE(review_body, '')))))
+           AS duplicate_texts
 FROM {table}""",
         "review_lengths": f"""
 SELECT star_rating,

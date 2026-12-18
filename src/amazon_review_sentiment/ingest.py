@@ -27,6 +27,7 @@ from pathlib import Path
 import pandas as pd
 import pyarrow as pa
 import pyarrow.parquet as pq
+import xxhash
 
 from amazon_review_sentiment.config import load_config
 
@@ -116,8 +117,14 @@ def read_tsv_chunks(path: str, chunksize: int) -> Iterator[pd.DataFrame]:
 
 
 # ---------------------------------------------------------------------- data quality checks
+def _id_hashes(ids: pd.Series) -> pd.Series:
+    """64-bit xxhash of each review_id (8 bytes per id instead of a Python string)."""
+    h = xxhash.xxh64_intdigest
+    return ids.fillna("").astype(str).map(lambda v: h(v.encode("utf-8")))
+
+
 def quality_check(
-    chunk: pd.DataFrame, seen_ids: set[str] | None = None
+    chunk: pd.DataFrame, seen_ids: set[int] | None = None
 ) -> tuple[pd.DataFrame, pd.DataFrame, Counter]:
     """Split a chunk into valid and rejected rows; return counts per rule.
 
@@ -125,9 +132,10 @@ def quality_check(
     invalid star_rating (not 1-5), empty review text (headline and body both empty),
     invalid review_date, negative vote counts, duplicate review_id.
     Duplicates are detected inside the chunk and, if `seen_ids` is given, against the
-    review_ids of earlier chunks (the set is updated in place).
+    review_ids of earlier chunks, kept as 64-bit hashes (the set is updated in place).
     """
     df = chunk.copy()
+    id_hash = _id_hashes(df["review_id"]) if seen_ids is not None else None
     rating = pd.to_numeric(df["star_rating"], errors="coerce")
     date = pd.to_datetime(df["review_date"], errors="coerce", format="%Y-%m-%d")
     helpful = pd.to_numeric(df["helpful_votes"], errors="coerce").fillna(0)
@@ -144,7 +152,7 @@ def quality_check(
         (
             "duplicate_review_id",
             df["review_id"].duplicated(keep="first")
-            | (df["review_id"].isin(seen_ids) if seen_ids else False),
+            | (id_hash.isin(seen_ids) if seen_ids else False),
         ),
     ]
     reason = pd.Series(pd.NA, index=df.index, dtype="string")
@@ -160,7 +168,7 @@ def quality_check(
     valid["product_category"] = valid["product_category"].fillna("Unknown")
     counts = Counter(rejected["reject_reason"].tolist())
     if seen_ids is not None:
-        seen_ids.update(valid["review_id"].tolist())
+        seen_ids.update(id_hash[reason.isna()].tolist())
     return valid, rejected, counts
 
 
@@ -182,7 +190,7 @@ def ingest(raw_path: str, out_dir: str, chunksize: int = 200_000) -> dict:
         quarantine.unlink()
 
     summary = {"files": len(files), "rows_read": 0, "rows_valid": 0, "rejected": Counter()}
-    seen_ids: set[str] = set()  # review_ids already written (one category fits easily in memory)
+    seen_ids: set[int] = set()  # hashes of the review_ids already written
     for path in files:
         for chunk in read_tsv_chunks(path, chunksize):
             valid, rejected, counts = quality_check(chunk, seen_ids)
@@ -210,7 +218,7 @@ def register_athena(cfg: dict) -> list[str]:
         a["tsv_table"],
         a["table"],
         f"s3://{a['bucket']}/{a['tsv_prefix']}",
-        f"s3://{a['bucket']}/parquet/",
+        f"s3://{a['bucket']}/{a.get('parquet_prefix', 'parquet/')}",
     )
     for sql in statements:
         conn.execute_sql(sql)

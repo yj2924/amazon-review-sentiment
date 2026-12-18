@@ -1,22 +1,34 @@
 #!/usr/bin/env bash
 # Whole ML pipeline (Lecture 22-23, section 15).
-#   bash scripts/run_pipeline.sh              # local Parquet backend
-#   BACKEND=athena bash scripts/run_pipeline.sh   # EDA and sampling in Athena (Learner Lab)
+#   BACKEND=athena bash scripts/run_pipeline.sh   # Learner Lab: ingestion, EDA, sampling in Athena
+#   bash scripts/run_pipeline.sh                  # local: same steps on local Parquet files
 set -euo pipefail
 BACKEND="${BACKEND:-local}"
 export MLFLOW_DISABLE_AGENT_HINT=1
 
-echo "Step 1: Ingest data (TSV -> partitioned Parquet with data quality checks)"
-uv run python -m amazon_review_sentiment.ingest
-
-echo "Step 2: Exploratory data analysis"
-uv run python -m amazon_review_sentiment.eda --benchmark
 if [[ "$BACKEND" == "athena" ]]; then
-  uv run python -m amazon_review_sentiment.eda --backend athena
-fi
+  # Learner Lab: the data stay in S3; Athena does ingestion, EDA and sampling, and only the
+  # hash sample is copied to the notebook.
+  echo "Step 1: Register the TSV files in Athena and convert them to Parquet (CTAS)"
+  uv run python -m amazon_review_sentiment.ingest --athena
 
-echo "Step 3: Generate sample (hash sampling, labels, temporal split)"
-uv run python -m amazon_review_sentiment.sample --backend "$BACKEND"
+  echo "Step 2: Exploratory data analysis in Athena (results in reports/athena)"
+  uv run python -m amazon_review_sentiment.eda --backend athena
+
+  echo "Step 3: Generate sample in Athena (hash sampling, labels, temporal split)"
+  uv run python -m amazon_review_sentiment.sample --backend athena
+  uv run python -m amazon_review_sentiment.eda --benchmark-sample
+else
+  echo "Step 1: Ingest data (TSV -> partitioned Parquet with data quality checks)"
+  uv run python -m amazon_review_sentiment.ingest
+
+  echo "Step 2: Exploratory data analysis"
+  uv run python -m amazon_review_sentiment.eda
+
+  echo "Step 3: Generate sample (hash sampling, labels, temporal split)"
+  uv run python -m amazon_review_sentiment.sample
+  uv run python -m amazon_review_sentiment.eda --benchmark-sample
+fi
 
 echo "Step 4: Train classical models (MLflow)"
 uv run python -m amazon_review_sentiment.train

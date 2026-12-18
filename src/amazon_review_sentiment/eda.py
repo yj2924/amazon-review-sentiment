@@ -49,6 +49,19 @@ def hash64(value: str) -> int:
     return xxhash.xxh64_intdigest(value.encode("utf-8"))
 
 
+def _hash_array(values: pd.Series) -> np.ndarray:
+    """xxhash64 of every string in a Series, as a uint64 array."""
+    h = xxhash.xxh64_intdigest
+    return np.fromiter((h(v.encode("utf-8")) for v in values), dtype=np.uint64, count=len(values))
+
+
+def _add_pairs(target: dict, keys: pd.Series, values: pd.Series) -> None:
+    """target[key][value] += count, from two aligned Series (vectorized)."""
+    counts = pd.Series(1, index=pd.MultiIndex.from_arrays([keys.to_numpy(), values.to_numpy()]))
+    for (k, v), c in counts.groupby(level=[0, 1]).sum().items():
+        target[k if not isinstance(k, np.generic) else k.item()][int(v)] += int(c)
+
+
 class HyperLogLog:
     """HyperLogLog cardinality estimator with 2**p registers.
 
@@ -83,6 +96,23 @@ class HyperLogLog:
         for v in values:
             if v is not None:
                 self.add(str(v))
+
+    def update_hashes(self, hashes: np.ndarray) -> None:
+        """Add values given as precomputed unsigned 64-bit hashes (vectorized add())."""
+        h = np.asarray(hashes, dtype=np.uint64)
+        if h.size == 0:
+            return
+        idx = (h >> np.uint64(64 - self.p)).astype(np.int64)
+        rest = h << np.uint64(self.p)
+        # rank = position of the first 1-bit in the remaining 64 - p bits (1-based)
+        bitlen = np.zeros(h.size, dtype=np.int64)
+        nz = rest != 0
+        bitlen[nz] = np.floor(np.log2(rest[nz].astype(np.float64))).astype(np.int64) + 1
+        # float rounding can overstate the bit length by one just below a power of two
+        fix = nz & ((rest >> np.maximum(bitlen - 1, 0).astype(np.uint64)) == 0)
+        bitlen[fix] -= 1
+        rank = np.where(nz, 64 - bitlen + 1, 64 - self.p + 1).astype(np.uint8)
+        np.maximum.at(self.registers, idx, rank)
 
     def merge(self, other: HyperLogLog) -> None:
         if other.p != self.p:
@@ -202,7 +232,7 @@ def run_eda(processed_path: str, batch_size: int = 100_000) -> dict:
     purchase_vine: dict[tuple[str, str], Counter] = defaultdict(Counter)
     help_by_rating: dict[int, Counter] = defaultdict(Counter)
     yearly_label: dict[int, Counter] = defaultdict(Counter)
-    cat_customers: dict[str, set] = defaultdict(set)
+    cat_customer_hashes: dict[str, list] = defaultdict(list)
     cat_hll: dict[str, HyperLogLog] = defaultdict(HyperLogLog)
     monthly_n: Counter = Counter()
     monthly_sum: Counter = Counter()
@@ -211,9 +241,12 @@ def run_eda(processed_path: str, batch_size: int = 100_000) -> dict:
     length_hist = np.zeros(len(LENGTH_BINS) - 1, dtype=np.int64)
     char_hist = {r: np.zeros(len(CHAR_BINS) - 1, dtype=np.int64) for r in range(1, 6)}
     char_sum = Counter()
-    text_hashes: Counter = Counter()
-    review_ids: Counter = Counter()
-    per_customer: Counter = Counter()
+    # 64-bit hashes kept in numpy arrays: exact distinct counts via np.unique use 8 bytes per
+    # row instead of a Python string per row (the chance of a hash collision among 2e7
+    # values is about 1e-5)
+    text_hashes: list = []
+    review_hashes: list = []
+    customer_hashes: list = []
     per_product: Counter = Counter()
     product_cat: dict[str, str] = {}
     voted = helpful_pos = helpful_votes = total_votes = 0
@@ -231,44 +264,41 @@ def run_eda(processed_path: str, batch_size: int = 100_000) -> dict:
                 miss = miss | (col.fillna("").astype(str).str.strip() == "")
             missing[c] += int(miss.sum())
         r = df["star_rating"].astype(int)
-        ratings.update(r.tolist())
-        for cat, x in zip(df["product_category"], r, strict=True):
-            by_category[cat][x] += 1
-        for v, x in zip(df["verified_purchase"].fillna("NA"), r, strict=True):
-            by_verified[str(v)][x] += 1
-        for vp, vi, x in zip(
-            df["verified_purchase"].fillna("NA"), df["vine"].fillna("NA"), r, strict=True
-        ):
-            by_vine[str(vi)][x] += 1
-            purchase_vine[(str(vp), str(vi))][x] += 1
-        for cat, grp in df.groupby("product_category", observed=True)["customer_id"]:
-            ids = grp.astype(str).tolist()
-            cat_customers[str(cat)].update(ids)
-            cat_hll[str(cat)].update(ids)
+        ratings.update(r.value_counts().to_dict())
+        vp = df["verified_purchase"].fillna("NA").astype(str)
+        vi = df["vine"].fillna("NA").astype(str)
+        _add_pairs(by_category, df["product_category"], r)
+        _add_pairs(by_verified, vp, r)
+        _add_pairs(by_vine, vi, r)
+        _add_pairs(purchase_vine, pd.Series(list(zip(vp, vi, strict=True))), r)
+        cust = df["customer_id"].astype(str)
+        cust_h = _hash_array(cust)
+        customer_hashes.append(cust_h)
+        for cat in df["product_category"].unique():
+            sel = (df["product_category"] == cat).to_numpy()
+            cat_customer_hashes[str(cat)].append(cust_h[sel])
+            cat_hll[str(cat)].update_hashes(cust_h[sel])
         voted_rows = (df["total_votes"] > 0) & df["helpful_votes"].between(0, df["total_votes"])
-        for x, hv, tv in zip(
-            r[voted_rows],
-            df.loc[voted_rows, "helpful_votes"],
-            df.loc[voted_rows, "total_votes"],
-            strict=True,
-        ):
+        hv = df.loc[voted_rows, ["helpful_votes", "total_votes"]].astype("int64")
+        hv["x"] = r[voted_rows].to_numpy()
+        hv["ratio"] = (1e6 * hv["helpful_votes"] / hv["total_votes"]).round().astype("int64")
+        for x, g in hv.groupby("x"):
             h = help_by_rating[int(x)]
-            h["n"] += 1
-            h["helpful"] += int(hv)
-            h["total"] += int(tv)
-            h["ratio_sum_x1e6"] += round(1e6 * hv / tv)
+            h["n"] += len(g)
+            h["helpful"] += int(g["helpful_votes"].sum())
+            h["total"] += int(g["total_votes"].sum())
+            h["ratio_sum_x1e6"] += int(g["ratio"].sum())
         dates = pd.to_datetime(df["review_date"])
         first_date = min(filter(None, [first_date, dates.min()]))
         last_date = max(filter(None, [last_date, dates.max()]))
         month = dates.dt.strftime("%Y-%m")
-        monthly_n.update(month.tolist())
-        for m, x in zip(month, r, strict=True):
-            monthly_sum[m] += x
-            monthly_neg[m] += int(x <= 2)
-        for y, cat in zip(dates.dt.year, df["product_category"], strict=True):
-            yearly_cat[cat][int(y)] += 1
-        for y, x in zip(dates.dt.year, r, strict=True):
-            yearly_label[int(y)][0 if x <= 2 else (1 if x == 3 else 2)] += 1
+        monthly_n.update(month.value_counts().to_dict())
+        monthly_sum.update(r.groupby(month.to_numpy()).sum().to_dict())
+        monthly_neg.update((r <= 2).astype(int).groupby(month.to_numpy()).sum().to_dict())
+        years = dates.dt.year.astype(int)
+        _add_pairs(yearly_cat, df["product_category"], years)
+        lab = np.where(r <= 2, 0, np.where(r == 3, 1, 2))
+        _add_pairs(yearly_label, years, pd.Series(lab, index=df.index))
         body = df["review_body"].fillna("")
         length_hist += np.histogram(body.str.split().str.len().to_numpy(), bins=LENGTH_BINS)[0]
         chars = body.str.len().to_numpy()
@@ -276,20 +306,17 @@ def run_eda(processed_path: str, batch_size: int = 100_000) -> dict:
             sel = chars[(r == x).to_numpy()]
             char_hist[x] += np.histogram(sel, bins=CHAR_BINS)[0]
             char_sum[x] += int(sel.sum())
-        text_hashes.update(
-            hash64(f"{h}\x1f{b}")
-            for h, b in zip(df["review_headline"].fillna(""), body, strict=True)
-        )
-        review_ids.update(df["review_id"].tolist())
-        per_customer.update(df["customer_id"].tolist())
-        per_product.update(df["product_id"].tolist())
+        heads = df["review_headline"].fillna("")
+        text_hashes.append(_hash_array(heads + "\x1f" + body))
+        review_hashes.append(_hash_array(df["review_id"].astype(str)))
+        per_product.update(df["product_id"].value_counts().to_dict())
         product_cat.update(zip(df["product_id"], df["product_category"], strict=True))
         has_votes = df["total_votes"] > 0
         voted += int(has_votes.sum())
         helpful_pos += int((df.loc[has_votes, "helpful_votes"] > 0).sum())
         helpful_votes += int(df["helpful_votes"].sum())
         total_votes += int(df["total_votes"].sum())
-        hll_customers.update(df["customer_id"].tolist())
+        hll_customers.update_hashes(cust_h)
         hll_products.update(df["product_id"].tolist())
 
     levels = [1, 2, 3, 4, 5]
@@ -310,11 +337,17 @@ def run_eda(processed_path: str, batch_size: int = 100_000) -> dict:
             "positive_rate_ci95": proportion_ci(cnt[4] + cnt[5], tot),
         }
 
-    cust_counts = np.array(sorted(per_customer.values(), reverse=True))
+    _, cust_counts = np.unique(np.concatenate(customer_hashes), return_counts=True)
+    cust_counts = np.sort(cust_counts)[::-1]
+    _, review_counts = np.unique(np.concatenate(review_hashes), return_counts=True)
+    _, text_counts = np.unique(np.concatenate(text_hashes), return_counts=True)
     prod_counts = np.array(sorted(per_product.values(), reverse=True))
     top1 = max(1, len(cust_counts) // 100)
-    activity = Counter(per_customer.values())
-    exact_customers, exact_products = len(per_customer), len(per_product)
+    activity = Counter(cust_counts.tolist())
+    exact_customers, exact_products = len(cust_counts), len(per_product)
+    cat_exact = {
+        c: int(np.unique(np.concatenate(v)).size) for c, v in cat_customer_hashes.items()
+    }
     est_c, est_p = hll_customers.estimate(), hll_products.estimate()
     return {
         "n_reviews": n,
@@ -327,8 +360,8 @@ def run_eda(processed_path: str, batch_size: int = 100_000) -> dict:
         "unique_products_hll": round(est_p),
         "unique_products_hll_rel_error": abs(est_p - exact_products) / max(exact_products, 1),
         "hll_relative_standard_error": hll_customers.standard_error,
-        "duplicate_review_ids": sum(c - 1 for c in review_ids.values() if c > 1),
-        "duplicate_review_texts": sum(c - 1 for c in text_hashes.values() if c > 1),
+        "duplicate_review_ids": int((review_counts - 1).sum()),
+        "duplicate_review_texts": int((text_counts - 1).sum()),
         "rating_distribution": {int(k): ratings[k] for k in sorted(ratings)},
         "missing_proportion": {c: missing[c] / n for c in COLUMNS} if n else {},
         "review_length_words": {
@@ -419,12 +452,11 @@ def run_eda(processed_path: str, batch_size: int = 100_000) -> dict:
         },
         "customers_by_category_exact_vs_hll": {
             c: {
-                "exact": len(cat_customers[c]),
+                "exact": cat_exact[c],
                 "hll": round(cat_hll[c].estimate()),
-                "relative_error": abs(cat_hll[c].estimate() - len(cat_customers[c]))
-                / max(len(cat_customers[c]), 1),
+                "relative_error": abs(cat_hll[c].estimate() - cat_exact[c]) / max(cat_exact[c], 1),
             }
-            for c in sorted(cat_customers)
+            for c in sorted(cat_exact)
         },
     }
 
@@ -532,17 +564,64 @@ def run_athena_eda(out_dir: str) -> dict:
     return timings
 
 
+def athena_stats(csv_dir: str) -> dict:
+    """Turn the Athena EDA result files into the statistics used by make_figures."""
+    d = Path(csv_dir)
+    rating = pd.read_csv(d / "rating_distribution.csv")
+    cat = pd.read_csv(d / "category_rating_counts.csv")
+    words = pd.read_csv(d / "length_words_hist.csv").set_index("bin")["n"]
+    monthly = pd.read_csv(d / "monthly_trends.csv").dropna(subset=["month"])
+    months = pd.to_datetime(monthly["month"]).dt.strftime("%Y-%m")
+    return {
+        "rating_distribution": {int(k): int(v) for k, v in zip(rating.star_rating, rating.n)},
+        "rating_by_category": {
+            str(c): {int(k): int(v) for k, v in zip(g.star_rating, g.n)}
+            for c, g in cat.groupby("product_category")
+        },
+        "review_length_words": {
+            "bins": LENGTH_BINS.tolist(),
+            "counts": [int(words.get(i, 0)) for i in range(len(LENGTH_BINS) - 1)],
+        },
+        "monthly": {
+            m: {"n": int(n), "mean_rating": float(mr), "negative_rate": float(nr)}
+            for m, n, mr, nr in zip(
+                months, monthly.n_reviews, monthly.mean_rating, monthly.negative_rate, strict=True
+            )
+        },
+    }
+
+
+def benchmark_sample(sample_path: str) -> dict:
+    """Exact vs HyperLogLog distinct counts on the hash sample (fits in memory everywhere)."""
+    df = pd.read_parquet(sample_path, columns=["customer_id", "product_id"])
+    return {c: benchmark_cardinality(df[c].astype(str).tolist()) for c in df.columns}
+
+
 def main(argv: list[str] | None = None) -> None:
     cfg = load_config()
     parser = argparse.ArgumentParser(description="Out-of-core EDA")
     parser.add_argument("--backend", choices=["local", "athena"], default="local")
     parser.add_argument("--processed-path", default=cfg["data"]["processed_path"])
     parser.add_argument("--benchmark", action="store_true", help="exact vs HyperLogLog timing")
+    parser.add_argument(
+        "--benchmark-sample",
+        action="store_true",
+        help="exact vs HyperLogLog on the hash sample (Learner Lab, after sample.py)",
+    )
     args = parser.parse_args(argv)
     reports = Path(cfg["paths"]["reports"])
     if args.backend == "athena":
-        timings = run_athena_eda(str(reports / "athena"))
-        (reports / "athena" / "query_seconds.json").write_text(json.dumps(timings, indent=2))
+        csv_dir = reports / "athena"
+        timings = run_athena_eda(str(csv_dir))
+        (csv_dir / "query_seconds.json").write_text(json.dumps(timings, indent=2))
+        stats = athena_stats(str(csv_dir))
+        (csv_dir / "eda_athena_summary.json").write_text(json.dumps(stats, indent=2))
+        make_figures(stats, cfg["paths"]["figures"])
+        return
+    if args.benchmark_sample:
+        result = benchmark_sample(cfg["data"]["sample_path"])
+        (reports / "cardinality_benchmark_sample.json").write_text(json.dumps(result, indent=2))
+        print(json.dumps(result, indent=2))
         return
     stats = run_eda(args.processed_path)
     if args.benchmark:
