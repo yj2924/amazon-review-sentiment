@@ -86,7 +86,7 @@ def compare_strategies(sample: pd.DataFrame, cfg: dict) -> dict:
 def plot_balance(train: pd.DataFrame, balanced: pd.DataFrame, path: str) -> str:
     """Counts by product category and label, before and after downsampling (as in Lecture 15)."""
     fig, axes = plt.subplots(1, 2, figsize=(9, 3.4), sharey=False)
-    colors = ["#257de0", "#f47230", "#00b894"]
+    colors = ["#257de0", "#f47230", "#00b894", "#f2a600", "#6a4ce2"]
     for ax, df, title in [
         (axes[0], train, "Training split"),
         (axes[1], balanced, "After downsampling"),
@@ -103,7 +103,7 @@ def plot_balance(train: pd.DataFrame, balanced: pd.DataFrame, path: str) -> str:
                 counts[c].reindex([0, 1, 2], fill_value=0),
                 width=width,
                 label=c,
-                color=colors[i % 3],
+                color=colors[i % len(colors)],
                 edgecolor="white",
             )
         ax.set_xticks(range(3), LABELS)

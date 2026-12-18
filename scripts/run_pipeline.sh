@@ -30,14 +30,27 @@ else
   uv run python -m amazon_review_sentiment.eda --benchmark-sample
 fi
 
+# Out-of-core online learning streams every review of the Parquet dataset (5 passes over
+# about 20 million rows). It runs by default with the local backend; with the Athena backend
+# the Parquet files are in S3 and it runs only with ONLINE=1.
+ONLINE="${ONLINE:-$([[ "$BACKEND" == "athena" ]] && echo 0 || echo 1)}"
+PARQUET="data/processed/reviews"
+if [[ "$BACKEND" == "athena" ]]; then
+  PARQUET="s3://${ARS_BUCKET}/final-project/parquet/"
+fi
+
 echo "Step 4: Train classical models (MLflow)"
 uv run python -m amazon_review_sentiment.train
-uv run python -m amazon_review_sentiment.train_online
+if [[ "$ONLINE" == "1" ]]; then
+  uv run python -m amazon_review_sentiment.train_online --processed-path "$PARQUET"
+fi
 uv run python -m amazon_review_sentiment.imbalance
 
 echo "Step 5: Evaluate models on the test split"
 uv run python -m amazon_review_sentiment.evaluate --model logistic_regression --learning-curve
-for m in dummy naive_bayes hashing_sgd lightgbm online_sgd; do
+MODELS="dummy naive_bayes hashing_sgd lightgbm"
+if [[ "$ONLINE" == "1" ]]; then MODELS="$MODELS online_sgd"; fi
+for m in $MODELS; do
   uv run python -m amazon_review_sentiment.evaluate --model "$m"
 done
 

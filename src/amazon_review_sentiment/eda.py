@@ -345,9 +345,7 @@ def run_eda(processed_path: str, batch_size: int = 100_000) -> dict:
     top1 = max(1, len(cust_counts) // 100)
     activity = Counter(cust_counts.tolist())
     exact_customers, exact_products = len(cust_counts), len(per_product)
-    cat_exact = {
-        c: int(np.unique(np.concatenate(v)).size) for c, v in cat_customer_hashes.items()
-    }
+    cat_exact = {c: int(np.unique(np.concatenate(v)).size) for c, v in cat_customer_hashes.items()}
     est_c, est_p = hll_customers.estimate(), hll_products.estimate()
     return {
         "n_reviews": n,
@@ -573,9 +571,11 @@ def athena_stats(csv_dir: str) -> dict:
     monthly = pd.read_csv(d / "monthly_trends.csv").dropna(subset=["month"])
     months = pd.to_datetime(monthly["month"]).dt.strftime("%Y-%m")
     return {
-        "rating_distribution": {int(k): int(v) for k, v in zip(rating.star_rating, rating.n)},
+        "rating_distribution": {
+            int(k): int(v) for k, v in zip(rating.star_rating, rating.n, strict=True)
+        },
         "rating_by_category": {
-            str(c): {int(k): int(v) for k, v in zip(g.star_rating, g.n)}
+            str(c): {int(k): int(v) for k, v in zip(g.star_rating, g.n, strict=True)}
             for c, g in cat.groupby("product_category")
         },
         "review_length_words": {

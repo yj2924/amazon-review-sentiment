@@ -1,7 +1,7 @@
 """SQL used on Amazon Athena (Lectures 10-11 and 22-24).
 
-1. DDL: register the raw TSV files in S3 as dsoaws.amazon_reviews_tsv, then create the
-   Parquet table dsoaws.amazon_reviews_parquet (partitioned by product_category) with CTAS.
+1. DDL: register the raw TSV files in S3 as dsoaws_final.amazon_reviews_tsv, then create the
+   Parquet table dsoaws_final.amazon_reviews_parquet (partitioned by product_category) with CTAS.
 2. EDA: the statistical questions of Lecture 22-23, section 7a, computed directly on S3.
 3. Sampling: reproducible hash sample (xxhash64 of review_id), 3-level label and split.
 
@@ -45,7 +45,7 @@ def ddl(database: str, tsv_table: str, table: str, tsv_location: str, parquet_lo
 ROW FORMAT DELIMITED FIELDS TERMINATED BY '\\t'
 LINES TERMINATED BY '\\n'
 LOCATION '{tsv_location}'
-TBLPROPERTIES ('compressionType'='gzip', 'skip.header.line.count'='1')""",
+TBLPROPERTIES ('skip.header.line.count'='1')""",
         f"""CREATE TABLE IF NOT EXISTS {database}.{table}
 WITH (format = 'PARQUET',
       external_location = '{parquet_location}',

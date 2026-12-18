@@ -24,7 +24,7 @@ SOURCE="${SOURCE:-kaggle_s3}"
 
 if [[ "$SOURCE" == "kaggle_s3" ]]; then
   : "${ARS_BUCKET:?Set ARS_BUCKET to your S3 bucket name}"
-  python3 -m pip install --user -q boto3 requests stream-unzip
+  python3 -m pip install -q boto3 requests stream-unzip || python3 -m pip install --user -q boto3 requests stream-unzip
   python3 "$(dirname "$0")/kaggle_to_s3.py" --bucket "$ARS_BUCKET" --prefix "$TSV_PREFIX" --files $FILES
   aws s3 ls "s3://${ARS_BUCKET}/${TSV_PREFIX}" --human-readable --summarize
 elif [[ "$SOURCE" == "class" ]]; then

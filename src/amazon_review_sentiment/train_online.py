@@ -28,7 +28,7 @@ from sklearn.linear_model import SGDClassifier
 from sklearn.metrics import f1_score
 
 from amazon_review_sentiment.config import load_config
-from amazon_review_sentiment.preprocess import add_model_columns
+from amazon_review_sentiment.preprocess import add_model_columns, rating_to_label
 from amazon_review_sentiment.sample import assign_split
 
 CLASSES = np.array([0, 1, 2])
@@ -42,35 +42,54 @@ COLUMNS = [
 ]
 
 
-def stream_batches(processed_path: str, cfg: dict, batch_size: int, seed: int = 0):
-    """Yield shuffled, labelled batches with the configured split column."""
+def stream_batches(
+    processed_path: str, cfg: dict, batch_size: int, seed: int = 0, keep=None, text=True
+):
+    """Yield shuffled, labelled batches with the configured split column.
+
+    The split is assigned first, so text cleaning is done only for the rows of the splits
+    in `keep` (all splits if None); with text=False only the label is added.
+    """
     dataset = ds.dataset(processed_path, format="parquet", partitioning="hive")
     fragments = list(dataset.get_fragments())
     rng = np.random.default_rng(seed)
     buffer, n = [], 0
 
     def finish(parts):
-        df = add_model_columns(pd.concat(parts, ignore_index=True))
-        df = df.iloc[rng.permutation(len(df))].reset_index(drop=True)
+        df = pd.concat(parts, ignore_index=True)
         df["split"] = assign_split(df, cfg["split"])
-        return df
+        if keep is not None:
+            df = df[df["split"].isin(keep)]
+        if df.empty:
+            return None
+        if text:
+            df = add_model_columns(df)
+        else:
+            ratings = pd.to_numeric(df["star_rating"], errors="coerce")
+            df = df[ratings.isin([1, 2, 3, 4, 5])].copy()
+            df["label"] = df["star_rating"].astype(int).map(rating_to_label)
+        return df.iloc[rng.permutation(len(df))].reset_index(drop=True)
 
     for i in rng.permutation(len(fragments)):
         for batch in fragments[i].to_batches(columns=COLUMNS, batch_size=batch_size):
             buffer.append(batch.to_pandas())
             n += batch.num_rows
             if n >= batch_size:
-                yield finish(buffer)
+                out = finish(buffer)
                 buffer, n = [], 0
+                if out is not None and len(out):
+                    yield out
     if buffer:
-        yield finish(buffer)
+        out = finish(buffer)
+        if out is not None and len(out):
+            yield out
 
 
 def class_weights(processed_path: str, cfg: dict, batch_size: int) -> dict[int, float]:
-    """Balanced weights n / (K * n_k) from the training split."""
+    """Balanced weights n / (K * n_k) from the star ratings of the training split."""
     counts = pd.Series(0, index=CLASSES)
-    for df in stream_batches(processed_path, cfg, batch_size):
-        counts = counts.add(df.loc[df["split"] == "train", "label"].value_counts(), fill_value=0)
+    for df in stream_batches(processed_path, cfg, batch_size, keep=["train"], text=False):
+        counts = counts.add(df["label"].value_counts(), fill_value=0)
     n = counts.sum()
     return {int(k): float(n / (len(CLASSES) * v)) for k, v in counts.items() if v > 0}
 
@@ -89,8 +108,8 @@ def train_online(processed_path: str, cfg: dict) -> dict:
     weights = class_weights(processed_path, cfg, o["batch_size"])
     seen = 0
     for epoch in range(o["epochs"]):
-        for df in stream_batches(processed_path, cfg, o["batch_size"], seed=epoch):
-            tr = df[df["split"] == "train"]
+        for df in stream_batches(processed_path, cfg, o["batch_size"], seed=epoch, keep=["train"]):
+            tr = df
             if len(tr):
                 w = tr["label"].map(weights).to_numpy()
                 clf.partial_fit(
@@ -98,8 +117,8 @@ def train_online(processed_path: str, cfg: dict) -> dict:
                 )
                 seen += len(tr)
     y_true, y_pred = [], []
-    for df in stream_batches(processed_path, cfg, o["batch_size"]):
-        va = df[df["split"] == "validation"]
+    for df in stream_batches(processed_path, cfg, o["batch_size"], keep=["validation"]):
+        va = df
         if len(va):
             y_true.extend(va["label"])
             y_pred.extend(clf.predict(vec.transform(va["text"])))

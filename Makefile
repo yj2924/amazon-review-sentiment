@@ -1,4 +1,4 @@
-.PHONY: setup download ingest athena-tables eda athena-eda sample train online \
+.PHONY: setup download ingest athena-tables eda benchmark athena-eda sample train online \
 	imbalance transformer evaluate test lint format mlflow api pipeline
 
 MODEL ?= logistic_regression
@@ -16,7 +16,10 @@ athena-tables:
 	uv run python -m amazon_review_sentiment.ingest --athena
 
 eda:
-	uv run python -m amazon_review_sentiment.eda --benchmark
+	uv run python -m amazon_review_sentiment.eda
+
+benchmark:
+	uv run python -m amazon_review_sentiment.eda --benchmark-sample
 
 athena-eda:
 	uv run python -m amazon_review_sentiment.eda --backend athena
