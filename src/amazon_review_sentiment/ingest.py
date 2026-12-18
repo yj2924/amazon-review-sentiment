@@ -7,12 +7,12 @@ valid rows are appended to a Parquet dataset partitioned by product_category.
 Input can be a local folder or an s3:// prefix (read with boto3).
 
     uv run python -m amazon_review_sentiment.ingest
-    uv run python -m amazon_review_sentiment.ingest --raw-path s3://BUCKET/amazon-reviews-pds/tsv/
+    uv run python -m amazon_review_sentiment.ingest --raw-path s3://BUCKET/final-project/tsv/
     uv run python -m amazon_review_sentiment.ingest --athena     # register tables in Athena
 
 With --athena the same conversion is done inside Athena (Lecture 11): the TSV files in S3 are
-registered as dsoaws.amazon_reviews_tsv and copied with CTAS into the Parquet table
-dsoaws.amazon_reviews_parquet, partitioned by product_category.
+registered as dsoaws_final.amazon_reviews_tsv and copied with CTAS into the Parquet table
+dsoaws_final.amazon_reviews_parquet, partitioned by product_category.
 """
 
 from __future__ import annotations
@@ -20,6 +20,7 @@ from __future__ import annotations
 import argparse
 import csv
 import json
+import time
 from collections import Counter
 from collections.abc import Iterator
 from pathlib import Path
@@ -234,8 +235,10 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--chunksize", type=int, default=cfg["data"]["chunksize"])
     args = parser.parse_args(argv)
     if args.athena:
+        start = time.perf_counter()
         for sql in register_athena(cfg):
             print(sql.splitlines()[0], "... done")
+        print(f"Athena tables ready in {time.perf_counter() - start:.0f} s")
         return
     summary = ingest(args.raw_path, args.out, args.chunksize)
     report = Path(cfg["paths"]["reports"]) / "data_quality.json"

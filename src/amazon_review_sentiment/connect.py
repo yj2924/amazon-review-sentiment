@@ -1,13 +1,14 @@
 """Connection to Amazon Athena (AWS Academy Learner Lab), as in the lecture notebook.
 
-The Amazon Reviews TSV files were loaded into S3 and registered in Athena in Lectures 10-11
-(table dsoaws.amazon_reviews_tsv), and a Parquet version partitioned by product_category was
-created with CTAS (table dsoaws.amazon_reviews_parquet). This module runs SQL on that table
-and returns pandas data frames through awswrangler.
+The TSV files of the four product categories are in S3 (prefix final-project/tsv/) and are
+registered in Athena as dsoaws_final.amazon_reviews_tsv; a Parquet version partitioned by
+product_category is created with CTAS (dsoaws_final.amazon_reviews_parquet, see
+athena_sql.ddl). This module runs SQL on that table and returns pandas data frames through
+awswrangler.
 
     export ARS_BUCKET=<your bucket>
     import amazon_review_sentiment.connect as conn
-    df = conn.query("SELECT COUNT(*) AS n FROM dsoaws.amazon_reviews_parquet")
+    df = conn.query("SELECT COUNT(*) AS n FROM dsoaws_final.amazon_reviews_parquet")
 """
 
 from __future__ import annotations
