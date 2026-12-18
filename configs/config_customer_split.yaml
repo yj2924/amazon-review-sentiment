@@ -1,0 +1,86 @@
+# Robustness check (section 12): the same pipeline with the customer-level split instead of
+# the temporal split, so that Books (reviews up to 2005 only) is also in the test split.
+# ARS_CONFIG=configs/config_customer_split.yaml uv run python -m amazon_review_sentiment.sample
+project:
+  name: amazon-review-sentiment
+  random_seed: 42
+
+aws:
+  # AWS Academy Learner Lab; set the bucket with:  export ARS_BUCKET=<your bucket>
+  region: us-east-1
+  bucket: ${ARS_BUCKET}
+  # final project data under their own prefix and database, apart from the Hw3 tables
+  tsv_prefix: final-project/tsv/
+  parquet_prefix: final-project/parquet/
+  database: dsoaws_final
+  tsv_table: amazon_reviews_tsv
+  table: amazon_reviews_parquet
+  athena_output: s3://${ARS_BUCKET}/athena-results/
+
+data:
+  # product categories assigned by Prof. Slavov (email of 12/17/2026); Books = Books_v1_02
+  categories: [Automotive, Books, Toys, Wireless]
+  # local folder or s3:// prefix with the raw amazon_reviews_us_*.tsv(.gz) files
+  raw_path: data/raw
+  processed_path: data/processed/reviews
+  sample_path: data/samples/reviews_customer_split.parquet
+  # share of reviews kept by hash sampling on review_id (xxhash64, as in Athena)
+  sample_fraction: 0.01
+  chunksize: 100000
+
+split:
+  # temporal: train < train_end <= validation < validation_end <= test
+  # customer: hash of customer_id, the same customer never appears in two partitions
+  mode: customer
+  train_end: "2014-01-01"
+  validation_end: "2015-01-01"
+  train: 0.80
+  validation: 0.10
+
+tfidf:
+  max_features: 100000
+  min_df: 5
+  max_df: 0.98
+  ngram_range: [1, 2]
+  sublinear_tf: true
+
+naive_bayes:
+  alpha: 0.5
+
+logistic_regression:
+  C: 1.0
+  max_iter: 500
+  class_weight: balanced
+
+online:
+  n_features: 1048576
+  alpha: 0.00001
+  batch_size: 50000
+  epochs: 3
+
+lightgbm:
+  svd_components: 100
+  n_estimators: 300
+  learning_rate: 0.05
+  num_leaves: 31
+  class_weight: balanced
+
+transformer:
+  model_name: distilbert-base-uncased
+  max_length: 256
+  batch_size: 16
+  learning_rate: 0.00002
+  epochs: 3
+
+evaluation:
+  primary_metric: macro_f1
+  bootstrap_replicates: 300
+
+mlflow:
+  tracking_uri: sqlite:///mlflow.db
+  experiment_name: amazon-review-sentiment-customer-split
+
+paths:
+  models: models/customer_split
+  reports: reports/customer_split
+  figures: reports/customer_split/figures
