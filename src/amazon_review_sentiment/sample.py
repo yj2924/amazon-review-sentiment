@@ -87,6 +87,13 @@ def assign_split(sample: pd.DataFrame, cfg_split: dict, mode: str | None = None)
     raise ValueError(f"unknown split mode: {mode}")
 
 
+def canonical(sample: pd.DataFrame) -> pd.DataFrame:
+    """Same columns and row order (by review_id) whether the sample comes from Athena or not,
+    so that every model sees exactly the same training data on both backends."""
+    cols = [c for c in KEEP if c in sample.columns] + ["label", "text", "split"]
+    return sample[cols].sort_values("review_id", kind="stable").reset_index(drop=True)
+
+
 def build_sample(
     processed_path: str,
     cfg: dict,
@@ -110,7 +117,7 @@ def build_sample(
     sample["product_category"] = sample["product_category"].astype(str)
     sample = add_model_columns(sample)
     sample["split"] = assign_split(sample, cfg["split"], split_mode)
-    return sample
+    return canonical(sample)
 
 
 def build_sample_athena(cfg: dict, fraction: float | None = None, split_mode: str | None = None):
@@ -127,9 +134,10 @@ def build_sample_athena(cfg: dict, fraction: float | None = None, split_mode: st
         s["validation_end"],
     )
     df = conn.query(sql)
+    df["product_category"] = df["product_category"].astype(str)
     df = add_model_columns(df.drop(columns=["label"]))
     df["split"] = assign_split(df, s, split_mode)
-    return df
+    return canonical(df)
 
 
 def summarize(sample: pd.DataFrame) -> dict:
