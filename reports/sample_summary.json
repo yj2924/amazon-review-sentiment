@@ -1,47 +1,48 @@
 {
   "test": {
-    "rows": 54902,
+    "rows": 57859,
     "label_share": {
-      "0": 0.1792,
-      "1": 0.0507,
-      "2": 0.7702
+      "0": 0.157,
+      "1": 0.0737,
+      "2": 0.7693
     },
     "date_min": "2015-01-01",
     "date_max": "2015-08-31",
     "categories": {
-      "Gift Card": 22158,
-      "Digital_Software": 17764,
-      "Digital_Video_Games": 14980
+      "Wireless": 30063,
+      "Toys": 14842,
+      "Automotive": 12954
     }
   },
   "train": {
-    "rows": 79281,
+    "rows": 92219,
     "label_share": {
-      "0": 0.1897,
-      "1": 0.0664,
-      "2": 0.7439
+      "0": 0.1688,
+      "1": 0.0889,
+      "2": 0.7423
     },
-    "date_min": "2004-11-30",
+    "date_min": "1995-10-20",
     "date_max": "2013-12-31",
     "categories": {
-      "Digital_Video_Games": 35627,
-      "Gift Card": 28912,
-      "Digital_Software": 14742
+      "Wireless": 31740,
+      "Books": 31165,
+      "Toys": 18984,
+      "Automotive": 10330
     }
   },
   "validation": {
-    "rows": 63672,
+    "rows": 54816,
     "label_share": {
-      "0": 0.1521,
-      "1": 0.0524,
-      "2": 0.7955
+      "0": 0.1614,
+      "1": 0.0803,
+      "2": 0.7582
     },
     "date_min": "2014-01-01",
     "date_max": "2014-12-31",
     "categories": {
-      "Gift Card": 23431,
-      "Digital_Video_Games": 21821,
-      "Digital_Software": 18420
+      "Wireless": 28420,
+      "Toys": 14594,
+      "Automotive": 11802
     }
   }
 }

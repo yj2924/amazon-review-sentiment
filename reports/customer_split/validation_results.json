@@ -1,0 +1,62 @@
+{
+  "dummy": {
+    "val_accuracy": 0.7540154231543789,
+    "val_balanced_accuracy": 0.3333333333333333,
+    "val_macro_f1": 0.286586390366844,
+    "val_weighted_f1": 0.6482716752082257,
+    "val_log_loss": 8.86618282689222,
+    "fit_seconds": 0.015187032000540057,
+    "predict_ms_per_review": 2.8636966442088875e-05,
+    "n_train": 163977,
+    "n_validation": 20359,
+    "model_path": "models/customer_split/dummy.joblib"
+  },
+  "naive_bayes": {
+    "val_accuracy": 0.8720958789724447,
+    "val_balanced_accuracy": 0.6115150544315394,
+    "val_macro_f1": 0.6379703027108713,
+    "val_weighted_f1": 0.8447529548401279,
+    "val_log_loss": 0.339058183221289,
+    "fit_seconds": 20.364863839999998,
+    "predict_ms_per_review": 0.14046880111989515,
+    "n_train": 163977,
+    "n_validation": 20359,
+    "model_path": "models/customer_split/naive_bayes.joblib"
+  },
+  "logistic_regression": {
+    "val_accuracy": 0.865563141608134,
+    "val_balanced_accuracy": 0.7855466850377802,
+    "val_macro_f1": 0.7444953039640424,
+    "val_weighted_f1": 0.8767244550900866,
+    "val_log_loss": 0.3566007625319362,
+    "fit_seconds": 41.04379238799993,
+    "predict_ms_per_review": 0.12746836018470337,
+    "n_train": 163977,
+    "n_validation": 20359,
+    "model_path": "models/customer_split/logistic_regression.joblib"
+  },
+  "hashing_sgd": {
+    "val_accuracy": 0.8898767130016209,
+    "val_balanced_accuracy": 0.7427410396510933,
+    "val_macro_f1": 0.7531540186814962,
+    "val_weighted_f1": 0.8874700896594083,
+    "val_log_loss": 0.3523577802081004,
+    "fit_seconds": 11.050788126000043,
+    "predict_ms_per_review": 0.07672404867625106,
+    "n_train": 163977,
+    "n_validation": 20359,
+    "model_path": "models/customer_split/hashing_sgd.joblib"
+  },
+  "lightgbm": {
+    "val_accuracy": 0.792475072449531,
+    "val_balanced_accuracy": 0.7295466125170432,
+    "val_macro_f1": 0.6651557951635334,
+    "val_weighted_f1": 0.8166998280060707,
+    "val_log_loss": 0.4956402057073867,
+    "fit_seconds": 64.1843737980007,
+    "predict_ms_per_review": 0.2304193605776204,
+    "n_train": 163977,
+    "n_validation": 20359,
+    "model_path": "models/customer_split/lightgbm.joblib"
+  }
+}

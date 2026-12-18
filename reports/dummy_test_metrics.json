@@ -1,14 +1,15 @@
 {
   "model": "dummy",
-  "n_test": 54902,
-  "accuracy": 0.7701723070197807,
+  "n_test": 57859,
+  "test_subset": false,
+  "accuracy": 0.7693012323061235,
   "balanced_accuracy": 0.3333333333333333,
-  "macro_f1": 0.2900554949615514,
-  "weighted_f1": 0.6701781291549073,
-  "log_loss": 8.283829704999457,
+  "macro_f1": 0.28987007912474355,
+  "weighted_f1": 0.6689922272380163,
+  "log_loss": 8.315226420054541,
   "macro_f1_ci95_cluster_bootstrap": [
-    0.28930463154663355,
-    0.29085610080620816
+    0.2891129537583523,
+    0.29062069643228
   ],
   "quadratic_kappa": 0.0,
   "macro_roc_auc": 0.5,
@@ -17,52 +18,52 @@
       "precision": 0.0,
       "recall": 0.0,
       "f1-score": 0.0,
-      "support": 9837.0
+      "support": 9084.0
     },
     "neutral": {
       "precision": 0.0,
       "recall": 0.0,
       "f1-score": 0.0,
-      "support": 2781.0
+      "support": 4264.0
     },
     "positive": {
-      "precision": 0.7701723070197807,
+      "precision": 0.7693012323061235,
       "recall": 1.0,
-      "f1-score": 0.8701664848846542,
-      "support": 42284.0
+      "f1-score": 0.8696102373742307,
+      "support": 44511.0
     }
   },
   "macro_f1_by_category": {
-    "Digital_Software": {
-      "n": 17764,
-      "macro_f1": 0.24318493354788726
+    "Automotive": {
+      "n": 12954,
+      "macro_f1": 0.2985350327521776
     },
-    "Digital_Video_Games": {
-      "n": 14980,
-      "macro_f1": 0.2833602006089916
+    "Toys": {
+      "n": 14842,
+      "macro_f1": 0.2991903736165788
     },
-    "Gift Card": {
-      "n": 22158,
-      "macro_f1": 0.32446081497440177
+    "Wireless": {
+      "n": 30063,
+      "macro_f1": 0.28113237792953094
     }
   },
   "confusion_matrix": [
     [
       0,
       0,
-      9837
+      9084
     ],
     [
       0,
       0,
-      2781
+      4264
     ],
     [
       0,
       0,
-      42284
+      44511
     ]
   ],
-  "predict_seconds": 0.0014480600000297272,
-  "predict_ms_per_review": 2.6375359732427366e-05
+  "predict_seconds": 0.0012642889996641316,
+  "predict_ms_per_review": 2.185120723939459e-05
 }

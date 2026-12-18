@@ -46,7 +46,7 @@ else:
     print("Athena cell: set ARS_BUCKET on AWS Learner Lab to run it. SQL:")
     from amazon_review_sentiment.athena_sql import eda_queries
 
-    print(eda_queries("dsoaws.amazon_reviews_parquet")["{name}"])"""
+    print(eda_queries("dsoaws_final.amazon_reviews_parquet")["{name}"])"""
 
 NOTEBOOKS = {
     "01_data_quality": [
@@ -54,10 +54,11 @@ NOTEBOOKS = {
             "md",
             """# 01 Data quality
 
-Data: Amazon Customer Reviews (US marketplace), the three product categories assigned in
-Lectures 10-11 / Hw3: **Digital_Software, Digital_Video_Games, Gift Card**. The raw TSV files
-are in S3 (Learner Lab) and registered in Athena as `dsoaws.amazon_reviews_tsv`; the Parquet
-table `dsoaws.amazon_reviews_parquet` is partitioned by `product_category`.
+Data: Amazon Customer Reviews (US marketplace), the four product categories assigned to me
+by Prof. Slavov: **Automotive, Books, Toys, Wireless** (Books is the file Books_v1_02). The
+raw TSV files are in S3 (Learner Lab, prefix `final-project/tsv/`) and registered in Athena
+as `dsoaws_final.amazon_reviews_tsv`; the Parquet table `dsoaws_final.amazon_reviews_parquet`
+is partitioned by `product_category`.
 
 `ingest.py` converts the TSV files to a local Parquet dataset in chunks and applies the
 data quality rules (first failing rule wins): missing review_id, missing customer_id,
@@ -91,8 +92,9 @@ print(len(chunk), "rows ->", len(valid), "valid;", dict(counts))""",
 All statistics are computed by scanning the Parquet dataset in record batches (`eda.py`),
 so memory does not grow with the number of reviews; the same questions are answered in
 Athena directly on S3 (`athena_sql.eda_queries`, run with `eda --backend athena`).
-Distinct customers and products are estimated with HyperLogLog (own implementation and
-`datasketch`) and compared with exact counts.""",
+Distinct customers and products are estimated with HyperLogLog (own implementation, 2^14
+registers) and compared with exact counts on all reviews; the timing and memory benchmark
+against an exact Python set and `datasketch` uses the 1% hash sample.""",
         ),
         ("code", SETUP),
         (
@@ -102,7 +104,7 @@ Distinct customers and products are estimated with HyperLogLog (own implementati
                      "unique_customers_hll", "unique_products_exact", "unique_products_hll",
                      "duplicate_review_ids", "duplicate_review_texts"]}""",
         ),
-        ("code", "pd.DataFrame(eda['cardinality_benchmark']).T"),
+        ("code", 'pd.DataFrame(load("cardinality_benchmark_sample.json")).T'),
         ("code", ATHENA.replace("{name}", "cardinality_comparison")),
         (
             "code",
@@ -152,10 +154,12 @@ pd.DataFrame(eda["customers_by_category_exact_vs_hll"]).T""",
             """# 03 Statistical models
 
 Label: $Y_i = 0$ if $R_i \\in \\{1,2\\}$, $Y_i = 1$ if $R_i = 3$, $Y_i = 2$ if
-$R_i \\in \\{4,5\\}$. Predictors: review_headline and review_body. Hash sample of 50% of the
+$R_i \\in \\{4,5\\}$. Predictors: review_headline and review_body. Hash sample of 1% of the
 reviews (xxhash64 of review_id, identical to the Athena query), temporal split: train
-before 2014-01-01, validation 2014, test 2015. Models M0-M4 are tracked in MLflow; the
-primary metric is macro-F1.""",
+before 2014-01-01, validation 2014, test 2015. Books has reviews up to 2005 only, so all
+Books reviews are in the training split; a customer-level split is run as a robustness check
+(`configs/config_customer_split.yaml`). Models M0-M4 are tracked in MLflow; the primary
+metric is macro-F1.""",
         ),
         ("code", SETUP),
         (
@@ -183,6 +187,18 @@ pd.DataFrame(rows).set_index("model").sort_values("macro_f1", ascending=False).r
             """r = load("logistic_regression_test_metrics.json")
 display(pd.DataFrame(r["per_class"]).T.round(3))
 pd.DataFrame(r["macro_f1_by_category"]).T.round(3)""",
+        ),
+        (
+            "code",
+            """# Robustness check: customer-level split (Books also in the test split)
+cs = REPORTS / "customer_split"
+if cs.exists():
+    rows = {}
+    for p in sorted(cs.glob("*_test_metrics.json")):
+        r = json.loads(p.read_text())
+        rows[r["model"]] = {"macro_f1": r["macro_f1"], **{
+            f"f1_{c}": v["macro_f1"] for c, v in r["macro_f1_by_category"].items()}}
+    display(pd.DataFrame(rows).T.sort_values("macro_f1", ascending=False).round(3))""",
         ),
         (
             "code",

@@ -1,0 +1,73 @@
+{
+  "model": "lightgbm",
+  "n_test": 20558,
+  "test_subset": false,
+  "accuracy": 0.78957096993871,
+  "balanced_accuracy": 0.7278754769280927,
+  "macro_f1": 0.6602290968391502,
+  "weighted_f1": 0.8149782866191289,
+  "log_loss": 0.500697069039883,
+  "macro_f1_ci95_cluster_bootstrap": [
+    0.6520550104808273,
+    0.66798343390701
+  ],
+  "quadratic_kappa": 0.6927691545214059,
+  "macro_roc_auc": 0.9181455451793731,
+  "per_class": {
+    "negative": {
+      "precision": 0.674511901577962,
+      "recall": 0.748812351543943,
+      "f1-score": 0.7097228084986633,
+      "support": 3368.0
+    },
+    "neutral": {
+      "precision": 0.28217821782178215,
+      "recall": 0.6180722891566265,
+      "f1-score": 0.38746223564954685,
+      "support": 1660.0
+    },
+    "positive": {
+      "precision": 0.9621482211939619,
+      "recall": 0.816741790083709,
+      "f1-score": 0.8835022463692405,
+      "support": 15530.0
+    }
+  },
+  "macro_f1_by_category": {
+    "Automotive": {
+      "n": 3447,
+      "macro_f1": 0.6675155661521126
+    },
+    "Books": {
+      "n": 3215,
+      "macro_f1": 0.5292547049583886
+    },
+    "Toys": {
+      "n": 4914,
+      "macro_f1": 0.6620651260312771
+    },
+    "Wireless": {
+      "n": 8982,
+      "macro_f1": 0.688919046526517
+    }
+  },
+  "confusion_matrix": [
+    [
+      2522,
+      613,
+      233
+    ],
+    [
+      368,
+      1026,
+      266
+    ],
+    [
+      849,
+      1997,
+      12684
+    ]
+  ],
+  "predict_seconds": 3.7481556470002033,
+  "predict_ms_per_review": 0.182321025732085
+}

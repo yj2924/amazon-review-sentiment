@@ -1,0 +1,50 @@
+{
+  "test": {
+    "rows": 20558,
+    "label_share": {
+      "0": 0.1638,
+      "1": 0.0807,
+      "2": 0.7554
+    },
+    "date_min": "1996-07-09",
+    "date_max": "2015-08-31",
+    "categories": {
+      "Wireless": 8982,
+      "Toys": 4914,
+      "Automotive": 3447,
+      "Books": 3215
+    }
+  },
+  "train": {
+    "rows": 163977,
+    "label_share": {
+      "0": 0.1636,
+      "1": 0.0824,
+      "2": 0.754
+    },
+    "date_min": "1995-10-20",
+    "date_max": "2015-08-31",
+    "categories": {
+      "Wireless": 72285,
+      "Toys": 38743,
+      "Automotive": 28099,
+      "Books": 24850
+    }
+  },
+  "validation": {
+    "rows": 20359,
+    "label_share": {
+      "0": 0.1626,
+      "1": 0.0834,
+      "2": 0.754
+    },
+    "date_min": "1996-01-31",
+    "date_max": "2015-08-31",
+    "categories": {
+      "Wireless": 8956,
+      "Toys": 4763,
+      "Automotive": 3540,
+      "Books": 3100
+    }
+  }
+}

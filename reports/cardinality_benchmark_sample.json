@@ -1,0 +1,28 @@
+{
+  "customer_id": {
+    "exact": 196506,
+    "hll_estimate": 194706,
+    "relative_error": 0.009158581950653952,
+    "datasketch_estimate": 198511,
+    "datasketch_relative_error": 0.010205652458293465,
+    "hll_expected_se": 0.008125,
+    "seconds_exact": 0.018422677999751613,
+    "seconds_hll": 0.058124122000208445,
+    "seconds_datasketch": 0.14216632699981346,
+    "hll_memory_bytes": 16384,
+    "exact_set_memory_bytes": 17986760
+  },
+  "product_id": {
+    "exact": 141714,
+    "hll_estimate": 142405,
+    "relative_error": 0.00487840680703548,
+    "datasketch_estimate": 140582,
+    "datasketch_relative_error": 0.007984811993633377,
+    "hll_expected_se": 0.008125,
+    "seconds_exact": 0.01070367800002714,
+    "seconds_hll": 0.059681373000330495,
+    "seconds_datasketch": 0.142692913999781,
+    "hll_memory_bytes": 16384,
+    "exact_set_memory_bytes": 11421934
+  }
+}
