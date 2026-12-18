@@ -545,6 +545,31 @@ def make_figures(stats: dict, figures_dir: str) -> list[str]:
     return paths
 
 
+def plot_label_levels(stats: dict, figures_dir: str) -> str:
+    """Bar chart of the 3-level recoding used as the label: 1-2 / 3 / 4-5 stars."""
+    by_star = {int(k): v for k, v in stats["rating_distribution"].items()}
+    total = sum(by_star.values())
+    levels = {
+        "negative\n(1-2 stars)": by_star.get(1, 0) + by_star.get(2, 0),
+        "neutral\n(3 stars)": by_star.get(3, 0),
+        "positive\n(4-5 stars)": by_star.get(4, 0) + by_star.get(5, 0),
+    }
+    shares = [v / total for v in levels.values()]
+    fig, ax = plt.subplots(figsize=(5, 3.5))
+    bars = ax.bar(list(levels), shares, color=["#c0392b", "#7f8c8d", "#2a6f97"])
+    for b, sh in zip(bars, shares, strict=True):
+        ax.text(b.get_x() + b.get_width() / 2, sh + 0.01, f"{100 * sh:.1f}%", ha="center")
+    ax.set_ylim(0, max(shares) * 1.15)
+    ax.set_ylabel("proportion of reviews")
+    ax.set_title("3-level sentiment label (recoded star rating)")
+    fig.tight_layout()
+    path = Path(figures_dir) / "rating_3level.png"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    fig.savefig(path, dpi=150)
+    plt.close(fig)
+    return str(path)
+
+
 def run_athena_eda(out_dir: str) -> dict:
     """Run the EDA queries in Athena (Learner Lab) and save each result as CSV."""
     import amazon_review_sentiment.connect as conn
@@ -617,6 +642,7 @@ def main(argv: list[str] | None = None) -> None:
         stats = athena_stats(str(csv_dir))
         (csv_dir / "eda_athena_summary.json").write_text(json.dumps(stats, indent=2))
         make_figures(stats, cfg["paths"]["figures"])
+        plot_label_levels(stats, cfg["paths"]["figures"])
         return
     if args.benchmark_sample:
         result = benchmark_sample(cfg["data"]["sample_path"])
@@ -629,6 +655,7 @@ def main(argv: list[str] | None = None) -> None:
     reports.mkdir(parents=True, exist_ok=True)
     (reports / "eda_summary.json").write_text(json.dumps(stats, indent=2, default=str))
     make_figures(stats, cfg["paths"]["figures"])
+    plot_label_levels(stats, cfg["paths"]["figures"])
     keys = ["n_reviews", "unique_customers_exact", "unique_customers_hll", "rating_distribution"]
     print(json.dumps({k: stats[k] for k in keys}, indent=2))
 
