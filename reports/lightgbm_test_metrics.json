@@ -64,6 +64,6 @@
       38282
     ]
   ],
-  "predict_seconds": 6.0163678439998876,
-  "predict_ms_per_review": 0.10398326697661363
+  "predict_seconds": 22.133942884999897,
+  "predict_ms_per_review": 0.3825496964171502
 }

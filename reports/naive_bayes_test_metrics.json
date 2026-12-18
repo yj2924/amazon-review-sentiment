@@ -64,6 +64,6 @@
       44151
     ]
   ],
-  "predict_seconds": 3.166173636999929,
-  "predict_ms_per_review": 0.05472223227155549
+  "predict_seconds": 9.356690214000082,
+  "predict_ms_per_review": 0.16171538073592842
 }

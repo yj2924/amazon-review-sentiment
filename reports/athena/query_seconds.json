@@ -1,0 +1,19 @@
+{
+  "dataset_summary": 5.23,
+  "cardinality_comparison": 3.6,
+  "rating_distribution": 2.55,
+  "category_ratings": 5.68,
+  "category_rating_counts": 2.55,
+  "length_words_hist": 8.82,
+  "verified_purchase": 5.74,
+  "purchase_vine": 2.54,
+  "yearly_labels": 2.53,
+  "missing_data": 3.58,
+  "duplicates": 6.74,
+  "review_lengths": 4.6,
+  "monthly_trends": 3.55,
+  "customer_activity": 2.52,
+  "product_popularity": 2.54,
+  "helpfulness": 6.67,
+  "helpfulness_by_rating": 2.57
+}

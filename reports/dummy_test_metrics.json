@@ -64,6 +64,6 @@
       44511
     ]
   ],
-  "predict_seconds": 0.0008404529999097576,
-  "predict_ms_per_review": 1.4525881883713124e-05
+  "predict_seconds": 0.0019529240000792925,
+  "predict_ms_per_review": 3.37531585419605e-05
 }
