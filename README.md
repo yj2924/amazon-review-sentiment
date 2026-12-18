@@ -3,6 +3,7 @@
 [![Python CI](https://github.com/yj2924/amazon-review-sentiment/actions/workflows/ci.yml/badge.svg)](https://github.com/yj2924/amazon-review-sentiment/actions/workflows/ci.yml)
 
 STAT 5293 (Columbia, Fall 2026, Prof. Slavov), final project v2. Author: Yuxuan Ji (yj2924).
+Final report: [STAT5293_FinalReport_Yuxuan_Ji.pdf](STAT5293_FinalReport_Yuxuan_Ji.pdf).
 
 An end-to-end data science and ML engineering project: the Amazon Customer Reviews data of
 the four product categories assigned to me by Prof. Slavov (Automotive, Books, Toys,
@@ -103,11 +104,11 @@ Macro-F1 with a 95% cluster bootstrap interval over customers:
 
 1. M0 Dummy (majority class): 0.290 (accuracy 0.769).
 2. M1 Multinomial Naive Bayes, TF-IDF: 0.627 [0.621, 0.632].
-3. M2 Logistic regression, TF-IDF 1-2 grams, balanced: **0.770 [0.765, 0.775]**, balanced
+3. M2 Logistic regression, TF-IDF 1-2 grams, balanced: **0.770 [0.765, 0.776]**, balanced
    accuracy 0.813, quadratic kappa 0.849, macro ROC AUC 0.961.
-4. M3 Hashing + SGD (in memory): **0.773 [0.768, 0.779]**, 0.04 ms per review. Out of core
+4. M3 Hashing + SGD (in memory): **0.773 [0.768, 0.779]**, the fastest model (18 s to fit). Out of core
    on all 9.2 million training reviews of the full data (3 epochs of `partial_fit`,
-   constant memory, 41 minutes on 2 CPU cores): 0.759 [0.754, 0.763].
+   constant memory, 41 minutes on 2 CPU cores with the local backend): 0.759 [0.754, 0.763].
 5. M4 TF-IDF + truncated SVD (100) + LightGBM: 0.666 [0.661, 0.670].
 6. M5 DistilBERT (optional), CPU budget (`configs/config_cpu_transformer.yaml`: 6,000
    training reviews, 128 tokens, 2 epochs), scored on a random subset of 5,000 test
@@ -117,7 +118,7 @@ Macro-F1 with a 95% cluster bootstrap interval over customers:
 
 Logistic regression per-class F1: negative 0.838, neutral 0.525, positive 0.948. The
 neutral class is the hard one (3-star reviews mix praise and complaints). Macro-F1 by
-category: Automotive 0.764, Toys 0.766, Wireless 0.772. The learning curve rises from 0.688
+category: Automotive 0.765, Toys 0.765, Wireless 0.772. The learning curve rises from 0.688
 (4.6k training reviews) to 0.760 (92k) and is flattening; training the linear model on 100
 times more reviews (M3 out of core) does not improve it further.
 
@@ -129,6 +130,19 @@ test split (20,558 test reviews): logistic regression 0.742 [0.734, 0.750], hash
 0.760 for the others). Book reviews often describe the story and characters, so their
 sentiment words may be about the book's content rather than the customer's opinion (a likely reason, not
 tested here).
+
+### 3.6 Run on AWS Academy Learner Lab (Athena backend)
+
+`BACKEND=athena bash scripts/run_pipeline.sh` on a SageMaker notebook instance (ml.t3.large):
+
+1. Athena CTAS from the TSV table to the Parquet table: 39 s. `COUNT(*)` by category in
+   Athena gives exactly the counts of the local ingestion (20,486,732 reviews).
+2. The 17 EDA queries (`reports/athena/`) take 72 s in total on the 20 million reviews in
+   S3. The rating distribution is identical to the local scan. `APPROX_DISTINCT` (Athena's
+   HyperLogLog, standard error 2.3%) gives 9,525,933 customers against 9,614,415 exact.
+3. The Athena hash sample is identical to the local one (same rows by split and category,
+   same distinct customers and products), so the models are trained on the same data.
+4. All model results match the local run to the third decimal; all 48 tests pass.
 
 ## 4. How to run
 
